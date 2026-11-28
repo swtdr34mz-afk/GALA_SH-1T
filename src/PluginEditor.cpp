@@ -2,6 +2,7 @@
  * Copyright (C) 2026 swtdr34mz (GALA SH-1T) */
 #include "PluginEditor.h"
 #include "PanelDialog.h"
+#include "PatchFolderIO.h"
 #include "WindowSize.h"
 
 using namespace glui;
@@ -897,10 +898,13 @@ void Panel::writeDialog()
     w->addTextEditor("name", proc.patchName(), "Name");
     w->addButton("WRITE", 1, juce::KeyPress(juce::KeyPress::returnKey));
     w->addButton("CANCEL", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+    pfio::addButtons(*w);   /* Folder, Import... */
     dialog = w;
     juce::Component::SafePointer<Panel> self(this);
     pdlg::showInside(*this, w);
     w->enterModalState(true, juce::ModalCallbackFunction::create([self, w](int r) {
+        if (self && pfio::handle(r, *self, GalaProcessor::patchFolder(), ".gala", "patch", [self] { if (self) { self->proc.rescanUser(); self->repaint(); } }))
+            return;
         if (self && r == 1)
             pdlg::checked(self->proc.writePatch(w->getTextEditorContents("name")), *self);
     }), true);
