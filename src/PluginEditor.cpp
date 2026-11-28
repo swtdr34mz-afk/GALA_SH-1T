@@ -1476,8 +1476,9 @@ void Panel::build()
 /* ------------------------------------------------------------------------------- the background --- */
 void Panel::paint(juce::Graphics &g)
 {
-    float sc = g.getInternalContext().getPhysicalPixelScaleFactor();
-    if (background.isNull() || sc != backgroundScale) {
+    /* (under the section zoom: the picture at most about 16 megapixels; the controls on it stay sharp) */
+    float sc = sharp.fullCapped(g.getInternalContext().getPhysicalPixelScaleFactor(), (float)W, (float)H, 16.0f);
+    if (sharp.remake(background, backgroundScale, sc)) {
         backgroundScale = sc;
         int w = (int)std::ceil(W * sc), h = (int)std::ceil(H * sc);
         background = juce::Image(juce::Image::ARGB, w, h, true);
@@ -1554,6 +1555,7 @@ GalaEditor::GalaEditor(GalaProcessor &p) : AudioProcessorEditor(&p), proc(p), pa
 {
     addAndMakeVisible(panel);
     panel.setBounds(0, 0, GalaPanel::W, GalaPanel::H);
+    zoom.setSections(panel.zoomSections());   /* (the section zoom: a click on a section's name) */
     const double W = GalaPanel::W, H = GalaPanel::H;
     auto area = juce::Rectangle<int>(0, 0, 1920, 1080);
     if (auto *d = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay())
@@ -1576,10 +1578,23 @@ GalaEditor::GalaEditor(GalaProcessor &p) : AudioProcessorEditor(&p), proc(p), pa
 void GalaEditor::resized()
 {
     float s = (float)getWidth() / (float)GalaPanel::W;
-    panel.setTransform(juce::AffineTransform::scale(s));
+    zoom.resized();                          /* (the panel\'s scale, or the zoomed section\'s) */
     if (!sized)
         return;
     proc.uiScale = s;
     proc.uiScaleSet = true;
     winsize::remember("GALA_SH-1T", (double)s);
+}
+
+/* the section zoom's sections: each frame and its name, as the panel's picture draws them */
+std::vector<szoom::Section> GalaPanel::zoomSections()
+{
+    std::vector<szoom::Section> v;
+    auto f = font(Face::title, 18.0f);
+    for (auto &s : sections)
+        if (s.second.first.isNotEmpty()) {
+            float w = juce::GlyphArrangement::getStringWidth(f, s.second.first) + 26.0f;
+            v.push_back({s.first, juce::Rectangle<float>(s.first.getX(), s.first.getY(), w + 12.0f + 16.0f, 24.0f)});
+        }
+    return v;
 }

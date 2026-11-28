@@ -69,6 +69,8 @@ Tips: SELECT with **Shift** picks several tones at once (the knobs then edit all
 levels, Alt-click for a tie, Shift-click for a rest. Double-click a knob: its default. **Right-click** a knob, fader,
 button or LED choice: the DAW's own menu for that parameter (MIDI Learn, automation); a right-click never changes a value.
 
+**Section zoom:** click a section's name (MOD LFO or PERFORM) and that section fills the window, sharp and fully playable. The X, ESC, a click beside it or on its name again brings the whole panel back.
+
 ## Building
 
 ```
