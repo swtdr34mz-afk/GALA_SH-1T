@@ -81,6 +81,19 @@ public:
     std::vector<gl::Patch> userPatches;
     static juce::File patchFolder();
     void loadUserPatches();
+    /* the folder read again (after an import): the sound playing keeps its number */
+    void rescanUser()
+    {
+        auto cur = getProgramName(program);
+        loadUserPatches();
+        if (getProgramName(program) != cur)
+            for (int i = programCount(); --i >= 0;)
+                if (getProgramName(i) == cur) {
+                    program = i;
+                    break;
+                }
+        updateHostDisplay(ChangeDetails().withProgramChanged(true));
+    }
     int writePatch(const juce::String &name);
     gl::Patch currentPatch() const;             /* the sound as it is now, whole */
     void initPatch();                           /* the INIT PATCH (MANUAL's clean start) */
