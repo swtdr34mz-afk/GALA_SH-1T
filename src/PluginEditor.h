@@ -14,6 +14,7 @@
 #pragma once
 #include "PluginProcessor.h"
 #include "ui/Look.h"
+#include "SectionZoom.h"
 
 class GalaPanel : public juce::Component, private juce::Timer
 {
@@ -25,6 +26,8 @@ public:
     void paintOverChildren(juce::Graphics &) override;
 
     GalaProcessor &proc;
+    szoom::Sharp sharp;                      /* (the section zoom: the shown section drawn sharp) */
+    std::vector<szoom::Section> zoomSections();
     int tone() const;                                /* the first tone selected (the one the knobs show) */
     void touch(int idx);                             /* a patch parameter in hand: the display shows it */
     void touchGlobal(juce::RangedAudioParameter *);
@@ -74,5 +77,6 @@ private:
     GalaProcessor &proc;
     juce::SharedResourcePointer<glui::UiResources> resources;   // (before the panel: freed after it)
     GalaPanel panel;
+    szoom::Driver zoom{*this, panel, (float)GalaPanel::W, (float)GalaPanel::H, glui::col::amber, glui::col::legend, &panel.sharp};   /* (the section zoom) */
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GalaEditor)
 };
