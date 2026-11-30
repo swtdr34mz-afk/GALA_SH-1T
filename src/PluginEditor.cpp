@@ -818,6 +818,10 @@ Panel::GalaPanel(GalaProcessor &p) : proc(p)
     setLookAndFeel(&look);
     setSize(W, H);
     build();
+    /* PHONE: the phone remote's QR code, a key under SH-1T */
+    phone = proc.remote.makeButton(juce::Colour(0xff1d1e20), juce::Colour(0xff9a9da1));
+    phone->setBounds(212, 88, 96, 28);
+    addAndMakeVisible(*phone);
     for (auto *l : live)
         l->poll();
     startTimerHz(30);

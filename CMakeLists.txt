@@ -69,14 +69,14 @@ juce_add_binary_data(GalaData SOURCES
     res/swtdr34mz-tag.png)
 
 set(GALA_SOURCES
-    src/PluginProcessor.cpp
+    swtd-remote/SwtdRemote.cpp src/PluginProcessor.cpp
     src/PluginEditor.cpp
     src/ui/Look.cpp
     dsp/Engine.cpp
     dsp/Params.cpp
     dsp/Presets.cpp)
 target_sources(Gala PRIVATE ${GALA_SOURCES})
-target_include_directories(Gala PRIVATE dsp src)
+target_include_directories(Gala PRIVATE dsp src swtd-remote)
 
 target_compile_definitions(Gala PUBLIC
     JUCE_WEB_BROWSER=0
@@ -97,7 +97,7 @@ option(GALA_SNAPSHOT "build GalaShot, the editor's picture" OFF)
 if(GALA_SNAPSHOT)
     juce_add_console_app(GalaShot PRODUCT_NAME "GalaShot")
     target_sources(GalaShot PRIVATE tools/snapshot.cpp ${GALA_SOURCES})
-    target_include_directories(GalaShot PRIVATE dsp src)
+    target_include_directories(GalaShot PRIVATE dsp src swtd-remote)
     target_compile_definitions(GalaShot PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_STANDALONE_APPLICATION=1
         JucePlugin_Build_Standalone=0 JUCE_ALSA=0 JUCE_JACK=0)
     target_link_libraries(GalaShot PRIVATE GalaData juce::juce_audio_utils juce::juce_recommended_config_flags)

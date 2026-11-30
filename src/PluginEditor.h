@@ -26,6 +26,7 @@ public:
     void paintOverChildren(juce::Graphics &) override;
 
     GalaProcessor &proc;
+    std::unique_ptr<juce::Component> phone;
     szoom::Sharp sharp;                      /* (the section zoom: the shown section drawn sharp) */
     std::vector<szoom::Section> zoomSections();
     int tone() const;                                /* the first tone selected (the one the knobs show) */
