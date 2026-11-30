@@ -11,6 +11,7 @@
 #include <atomic>
 #include "Engine.h"
 #include "Presets.h"
+#include "SwtdRemote.h"
 
 class GalaProcessor : public juce::AudioProcessor, private juce::AsyncUpdater
 {
@@ -131,6 +132,13 @@ private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     static void patchToXml(const gl::Patch &p, juce::XmlElement &x);
     static bool patchFromXml(const juce::XmlElement &x, gl::Patch &p);
+
+public:
+    /* the phone remote (swtd-remote/): the main controls from a phone on the Wi-Fi */
+    swtd::remote::Remote remote{"GALA SH-1T", juce::Colour(0xff39c7ff), this};
+
+private:
+    void setupRemote();
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GalaProcessor)
 };

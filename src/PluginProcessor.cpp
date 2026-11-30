@@ -77,7 +77,43 @@ GalaProcessor::GalaProcessor()
     live = factory(0);
     std::memcpy(userGate, live.gate, sizeof userGate);
     applyPatch(factory(0), true);
+    setupRemote();
 }
+
+/* the phone remote: the three tones' filters and levels, the TRANCE GATE, the effects, arp / mono / portamento,
+ * PANIC and the patches (< >) */
+void GalaProcessor::setupRemote()
+{
+    using K = swtd::remote::Kind;
+    for (int t = 1; t <= 3; t++) {
+        const juce::String p = "t" + juce::String(t) + "_", g = "TONE " + juce::String(t);
+        remote.addParam(p + "on", "On", g, K::toggle);
+        for (auto [id, label] : {std::pair{"cutoff", "Cutoff"}, {"reso", "Resonance"}, {"fenv_depth", "Env Depth"}, {"level", "Level"},
+                                 {"aenv_a", "Attack"}, {"aenv_d", "Decay"}, {"aenv_s", "Sustain"}, {"aenv_r", "Release"}})
+            remote.addParam(p + id, label, g);
+    }
+    remote.addParam("gate_on", "Trance Gate", "GATE", K::toggle);
+    for (auto [id, label] : {std::pair{"gate_rate", "Rate"}, {"gate_len", "Length"}, {"gate_depth", "Depth"}, {"gate_swing", "Swing"},
+                             {"gate_filter", "Filter"}})
+        remote.addParam(id, label, "GATE");
+    remote.addParam("fx_on", "Effects", "FX", K::toggle);
+    for (auto [id, label] : {std::pair{"dist_drive", "Dist Drive"}, {"fl_depth", "Flanger"}, {"dl_level", "Delay"}, {"dl_fb", "Feedback"},
+                             {"rv_level", "Reverb"}, {"rv_time", "Rev Time"}, {"cmod_age", "Circuit Age"}, {"patch_level", "Volume"}})
+        remote.addParam(id, label, "FX");
+    remote.addParam("arp_on", "Arp", "PERFORM", K::toggle);
+    remote.addParam("mono", "Mono", "PERFORM", K::toggle);
+    remote.addParam("porta", "Portamento", "PERFORM", K::toggle);
+    remote.addParam("porta_time", "Porta Time", "PERFORM");
+    remote.addAction("panic", "Panic", "PERFORM", [this] { command(C_PANIC); }, K::pad);
+    remote.setPresetHooks([this](int d) {
+                              const int n = programCount();
+                              if (n > 0)
+                                  setCurrentProgram((juce::jlimit(0, n - 1, getCurrentProgram()) + d + n) % n);
+                          },
+                          [this] { return patchName(); });
+    remote.start();
+}
+
 
 GalaProcessor::~GalaProcessor() { cancelPendingUpdate(); }
 

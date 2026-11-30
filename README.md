@@ -71,6 +71,12 @@ button or LED choice: the DAW's own menu for that parameter (MIDI Learn, automat
 
 **Section zoom:** click a section's name (MOD LFO or PERFORM) and that section fills the window, sharp and fully playable. The X, ESC, a click beside it or on its name again brings the whole panel back.
 
+## Phone remote
+
+**PHONE** (under SH-1T, top left): switch it on and scan the QR code with your phone (same Wi-Fi). The phone gets the three tones (on, cutoff, resonance, env depth, level, ADSR), the TRANCE GATE, the effects, ARP / MONO / PORTAMENTO, PANIC and the patches (< >).
+Nothing to install; *New link* makes old codes stop working. Windows may ask once about network access: allow it for
+private networks.
+
 ## Building
 
 ```
