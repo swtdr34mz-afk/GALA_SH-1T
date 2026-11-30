@@ -12,6 +12,7 @@
  *              the PHRASE RECORDER
  *   bottom     the bender and the mod lever, a keyboard, the patch level and the volume */
 #pragma once
+#include "TipsText.h"
 #include "PluginProcessor.h"
 #include "ui/Look.h"
 #include "SectionZoom.h"
@@ -79,5 +80,8 @@ private:
     juce::SharedResourcePointer<glui::UiResources> resources;   // (before the panel: freed after it)
     GalaPanel panel;
     szoom::Driver zoom{*this, panel, (float)GalaPanel::W, (float)GalaPanel::H, glui::col::amber, glui::col::legend, &panel.sharp};   /* (the section zoom) */
+    /* tooltips (the control under the mouse: its name and the manual's line) and the ? button (SwtdHelp.h) */
+    swtd::Tips tips { this, "gala_sh-1t", kTips };
+    swtd::HelpButton help { "gala_sh-1t" };
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GalaEditor)
 };
