@@ -76,6 +76,7 @@ button or LED choice: the DAW's own menu for that parameter (MIDI Learn, automat
 **PHONE** (under SH-1T, top left): switch it on and scan the QR code with your phone (same Wi-Fi). The phone gets the three tones (on, cutoff, resonance, env depth, level, ADSR), the TRANCE GATE, the effects, ARP / MONO / PORTAMENTO, PANIC and the patches (< >).
 Nothing to install; *New link* makes old codes stop working. Windows may ask once about network access: allow it for
 private networks.
+**EDIT** on the phone makes it your own page: hide controls, add any other control of the plugin, move and rename them, pick knob / fader / list and make your own tabs (saved on this computer; **DEFAULT** brings the original back).
 
 ## Building
 
