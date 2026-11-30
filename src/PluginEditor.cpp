@@ -197,6 +197,9 @@ private:
     float pos = -1.0f, startY = 0.0f;
     int startV = 0;
     bool bipolar = false;
+public:
+    /* the tooltip's parameter (SwtdHelp.h): as the host's right-click menu has it */
+    swtd::Found tip() { swtd::Found f; f.param = shownParam(P, cur); return f; }
 };
 
 /* ------------------------------------------------------------------------------- a fader --- */
@@ -258,6 +261,9 @@ private:
     int seed;
     float pos = -1.0f;
     bool bipolar = false;
+public:
+    /* the tooltip's parameter (SwtdHelp.h): as the host's right-click menu has it */
+    swtd::Found tip() { swtd::Found f; f.param = shownParam(P, bind); return f; }
 };
 
 /* ------------------------------------------------------------------------------- a button --- */
@@ -325,6 +331,9 @@ public:
     bool rightClick = false;
     juce::Colour shown = juce::Colours::transparentBlack;
     bool down = false;
+public:
+    /* the tooltip's parameter (SwtdHelp.h): as the host's right-click menu has it */
+    swtd::Found tip() { swtd::Found f; f.param = param ? param() : nullptr; f.label = text; return f; }
 };
 
 /* ------------------------------------------------------------------------------- an LED list --- */
@@ -383,6 +392,9 @@ private:
     juce::Colour colour;
     bool horiz;
     int shown = -1;
+public:
+    /* the tooltip's parameter (SwtdHelp.h): as the host's right-click menu has it */
+    swtd::Found tip() { swtd::Found f; f.param = shownParam(P, bind); return f; }
 };
 
 /* ------------------------------------------------------------------------------- a text --- */
@@ -431,6 +443,9 @@ private:
     juce::Colour colour;
     bool box;
     juce::String shown;
+public:
+    /* the tooltip's parameter (SwtdHelp.h): as the host's right-click menu has it */
+    swtd::Found tip() { swtd::Found f; f.param = param ? param() : nullptr; return f; }
 };
 
 /* ------------------------------------------------------------------------------- the display --- */
@@ -1577,10 +1592,19 @@ GalaEditor::GalaEditor(GalaProcessor &p) : AudioProcessorEditor(&p), proc(p), pa
     s = juce::jlimit(0.45, fit, s);
     sized = true;
     setSize((int)std::lround(W * s), (int)std::lround(H * s));
+    addAndMakeVisible(help);
+    help.place(0.199f, 0.075f, 0.013f);
+    tips.setFinder([this](juce::Component &c, juce::Point<int> pt) -> swtd::Found {
+        juce::ignoreUnused(c, pt);
+        swtd::Found f;
+        if (auto *k = dynamic_cast<Knob *>(&c)) f = k->tip(); else if (auto *k = dynamic_cast<Fader *>(&c)) f = k->tip(); else if (auto *k = dynamic_cast<Leds *>(&c)) f = k->tip(); else if (auto *k = dynamic_cast<Btn *>(&c)) f = k->tip(); else if (auto *k = dynamic_cast<TextBox *>(&c)) f = k->tip();
+        return f;
+    });
 }
 
 void GalaEditor::resized()
 {
+    help.place(0.199f, 0.075f, 0.013f);
     float s = (float)getWidth() / (float)GalaPanel::W;
     zoom.resized();                          /* (the panel\'s scale, or the zoomed section\'s) */
     if (!sized)
