@@ -4,6 +4,10 @@ The newest first. To release a new version: raise the number in VERSION and put 
 "## <the new number>". After the merge into main the release is made by itself (auto-release.yml), the
 downloads are built into it, and the website and the Discord post follow.
 
+## 1.4.3
+<!-- no-announce -->
+- Some presets have new names (same sounds): Glitzer Trance Lead, Galaxie Strings.
+
 ## 1.4.2
 - Larger print on the panel: the knob, fader and button legends are about a third bigger, easier to read, also on a 1080p screen.
 

@@ -22,7 +22,7 @@ struct Def {
 };
 const Def DEFS[NFACTORY] = {
     /* ----------------------------------------------------------------- A: LEADS */
-    {"Gaia Trance Lead", "T: cutoff=96 reso=18 fenv_depth=16 fenv_d=72 fenv_s=70 fenv_r=60 aenv_r=52 |"
+    {"Glitzer Trance Lead", "T: cutoff=96 reso=18 fenv_depth=16 fenv_d=72 fenv_s=70 fenv_r=60 aenv_r=52 |"
                          "T1: wave=6 variation=1 | T2: on=1 wave=0 variation=1 pitch=12 detune=6 level=72 |"
                          "C: delay=2 pd_time=69 pd_fb=55 pd_level=34 reverb=1 rv_level=25"},
     {"Sync Scream", "T1: wave=0 pitch=14 penv_depth=34 penv_d=78 cutoff=104 fenv_depth=8 aenv_r=40 lfo_pitch=0 |"
@@ -70,7 +70,7 @@ const Def DEFS[NFACTORY] = {
     {"Saw Brass", "T: wave=0 variation=1 cutoff=60 fenv_depth=30 fenv_a=50 fenv_d=72 fenv_s=64 aenv_a=34 aenv_r=44 |"
                   "T2: on=1 detune=9 level=86 | C: reverb=1 rv_level=22 level_vel=36 fenv_vel=30"},
     /* ----------------------------------------------------------------- C: PADS */
-    {"Gaia Strings", "T: cutoff=90 aenv_a=86 aenv_r=96 | T1: wave=6 variation=1 |"
+    {"Galaxie Strings", "T: cutoff=90 aenv_a=86 aenv_r=96 | T1: wave=6 variation=1 |"
                      "T2: on=1 wave=0 variation=1 pitch=12 detune=5 level=70 |"
                      "C: modfx=1 fl_fb=24 fl_depth=50 fl_rate=20 fl_level=56 reverb=1 rv_level=45 rv_time=90"},
     {"Dream Pad", "T: cutoff=76 fenv_depth=16 fenv_a=100 fenv_d=110 fenv_s=80 aenv_a=96 aenv_r=104 lfo_filter=10 lfo_rate=30 |"
