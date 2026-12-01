@@ -123,7 +123,7 @@ void drawLegend(juce::Graphics &g, const juce::String &t, juce::Rectangle<float>
 {
     g.setColour(c);
     g.setFont(font(Face::title, size));
-    g.drawFittedText(t, r.toNearestInt(), j, 2, 0.8f);
+    g.drawFittedText(t, r.toNearestInt(), j, 1, 0.6f);   /* (one line, squeezed rather than wrapped into its neighbour) */
 }
 
 /* ------------------------------------------------------------------------------- the knob --- */

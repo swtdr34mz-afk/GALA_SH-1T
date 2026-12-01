@@ -1518,8 +1518,16 @@ void Panel::paint(juce::Graphics &g)
             bg.setColour(col::dim);
             bg.setFont(font(Face::title, 13.0f));
             bg.drawText("SYNTHESIZER   -   TRANCE GATE", juce::Rectangle<float>(50, 92, 300, 18), juce::Justification::centredLeft, false);
-            for (auto &l : legends)
-                drawLegend(bg, l.text, l.r, l.size, l.c);
+            for (auto &l : legends) {
+                /* printed a third larger than set: readable on a 1080p screen (the window at ~88 %); the box grows
+                   around its middle, a long legend fitted to its width */
+                const float sz = l.size * 1.35f;
+                float w = l.r.getWidth();      /* (no wider than the room to its neighbours on the same line) */
+                for (auto &o : legends)
+                    if (&o != &l && std::abs(o.r.getY() - l.r.getY()) < 5.0f)
+                        w = juce::jmin(w, std::abs(o.r.getCentreX() - l.r.getCentreX()) - 6.0f);
+                drawLegend(bg, l.text, l.r.withSizeKeepingCentre(juce::jmax(20.0f, w), juce::jmax(l.r.getHeight(), sz + 3.0f)), sz, l.c);
+            }
             /* (the most-used: the gate's, the cutoff's, the arp's; the rest rubbed off a little at random) */
             std::vector<juce::Rectangle<float>> rubbed;
             for (auto &l : legends)
