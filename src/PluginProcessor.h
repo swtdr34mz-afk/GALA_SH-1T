@@ -26,7 +26,7 @@ public:
 
     juce::AudioProcessorEditor *createEditor() override;
     bool hasEditor() const override { return true; }
-    const juce::String getName() const override { return "GALA SH-1T"; }
+    const juce::String getName() const override { return "SCH1T"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -135,7 +135,7 @@ private:
 
 public:
     /* the phone remote (swtd-remote/): the main controls from a phone on the Wi-Fi */
-    swtd::remote::Remote remote{"GALA SH-1T", juce::Colour(0xff39c7ff), this};
+    swtd::remote::Remote remote{"SCH1T", juce::Colour(0xff39c7ff), this};
 
 private:
     void setupRemote();

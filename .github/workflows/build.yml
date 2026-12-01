@@ -1,4 +1,4 @@
-# Builds GALA SH-1T for Windows (VST3, Standalone) and the Mac (VST3, AU, Standalone; Apple Silicon and Intel) and Linux (VST3, LV2, Standalone) on every
+# Builds SCH1T for Windows (VST3, Standalone) and the Mac (VST3, AU, Standalone; Apple Silicon and Intel) and Linux (VST3, LV2, Standalone) on every
 # push. The zips are under the run's "Artifacts"; a tag v* (or a release published on GitHub) also puts them in its
 # release.
 # Mac runners are scarce (a few at a time for the whole account): the Mac builds only on a release (tag, release,
@@ -72,7 +72,7 @@ jobs:
             try { Invoke-WebRequest -Uri https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pluginval.zip; Expand-Archive pluginval.zip -DestinationPath pluginval; break }
             catch { if ($i -eq 6) { throw }; Start-Sleep -Seconds 10 }
           }
-          $p = Start-Process -FilePath pluginval/pluginval.exe -ArgumentList '--strictness-level','8','--timeout-ms','600000','--output-dir','pluginval-log','--validate','"build/Gala_artefacts/Release/VST3/GALA SH-1T.vst3"' -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath pluginval/pluginval.exe -ArgumentList '--strictness-level','8','--timeout-ms','600000','--output-dir','pluginval-log','--validate','"build/Gala_artefacts/Release/VST3/SCH1T.vst3"' -Wait -PassThru -NoNewWindow
           Get-ChildItem pluginval-log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Select-Object -Last 60 }
           if ($p.ExitCode -ne 0) { throw "pluginval failed ($($p.ExitCode))" }
 
@@ -88,11 +88,11 @@ jobs:
         shell: pwsh
         run: |
           $a = "build/Gala_artefacts/Release"
-          $o = "GALA-SH-1T-Windows"
+          $o = "SCH1T-Windows"
           New-Item -ItemType Directory -Force $o | Out-Null
-          Copy-Item -Recurse "$a/VST3/GALA SH-1T.vst3" $o/
+          Copy-Item -Recurse "$a/VST3/SCH1T.vst3" $o/
           Copy-Item README.md $o/
-          Compress-Archive -Path $o -DestinationPath GALA-SH-1T-Windows.zip
+          Compress-Archive -Path $o -DestinationPath SCH1T-Windows.zip
 
       - name: auval (macOS)
         if: runner.os == 'macOS'
@@ -100,7 +100,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
-          cp -R "build/Gala_artefacts/Release/AU/GALA SH-1T.component" ~/Library/Audio/Plug-Ins/Components/
+          cp -R "build/Gala_artefacts/Release/AU/SCH1T.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
           auval -v aumu GaSh Swtd
 
@@ -109,12 +109,12 @@ jobs:
         shell: bash
         run: |
           a="build/Gala_artefacts/Release"
-          o=GALA-SH-1T-macOS
+          o=SCH1T-macOS
           mkdir -p $o
-          cp -R "$a/VST3/GALA SH-1T.vst3" "$a/AU/GALA SH-1T.component" "$a/Standalone/GALA SH-1T.app" $o/
+          cp -R "$a/VST3/SCH1T.vst3" "$a/AU/SCH1T.component" "$a/Standalone/SCH1T.app" $o/
           for b in $o/*.vst3 $o/*.component $o/*.app; do codesign --force --deep -s - "$b"; done
           cp README.md $o/
-          lipo -info "$o/GALA SH-1T.vst3/Contents/MacOS/GALA SH-1T"
+          lipo -info "$o/SCH1T.vst3/Contents/MacOS/SCH1T"
           ditto -c -k --sequesterRsrc --keepParent $o $o.zip
           # the installer: VST3, AU and app in their folders, no xattr step (packaging/macos/build_pkg.sh)
           packaging/macos/build_pkg.sh "$o" "$o.pkg"
@@ -130,7 +130,7 @@ jobs:
           curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip
           unzip -q pluginval.zip
           for i in 1 2 3; do
-            xvfb-run -a ./pluginval --strictness-level 8 --timeout-ms 600000 --validate "build/Gala_artefacts/Release/VST3/GALA SH-1T.vst3" && exit 0
+            xvfb-run -a ./pluginval --strictness-level 8 --timeout-ms 600000 --validate "build/Gala_artefacts/Release/VST3/SCH1T.vst3" && exit 0
             echo "::warning::pluginval try $i did not pass"
           done
           exit 1
@@ -140,9 +140,9 @@ jobs:
         shell: bash
         run: |
           a="build/Gala_artefacts/Release"
-          o=GALA-SH-1T-Linux
+          o=SCH1T-Linux
           mkdir -p $o
-          cp -R "$a/VST3/GALA SH-1T.vst3" "$a/LV2/GALA SH-1T.lv2" "$a/Standalone/GALA SH-1T" $o/
+          cp -R "$a/VST3/SCH1T.vst3" "$a/LV2/SCH1T.lv2" "$a/Standalone/SCH1T" $o/
           cp README.md $o/
           tar czf $o.tar.gz $o
 
@@ -161,17 +161,17 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: GALA-SH-1T-${{ matrix.name }}
+          name: SCH1T-${{ matrix.name }}
           path: |
-            GALA-SH-1T-*.zip
-            GALA-SH-1T-*.tar.gz
-            GALA-SH-1T-*.pkg
+            SCH1T-*.zip
+            SCH1T-*.tar.gz
+            SCH1T-*.pkg
 
       - name: release
         if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'release' || github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            GALA-SH-1T-*.zip
-            GALA-SH-1T-*.tar.gz
-            GALA-SH-1T-*.pkg
+            SCH1T-*.zip
+            SCH1T-*.tar.gz
+            SCH1T-*.pkg

@@ -1508,13 +1508,16 @@ void Panel::paint(juce::Graphics &g)
             drawBody(bg, all);
             for (auto &s : sections)
                 drawSection(bg, s.first, s.second.first, s.second.second);
-            /* the name: GALA in the panel's own type, SH-1T, SYNTHESIZER */
-            bg.setColour(col::legend.withAlpha(0.92f));
-            bg.setFont(font(Face::logo, 56.0f));
-            bg.drawText("GALA", juce::Rectangle<float>(46, 30, 190, 64), juce::Justification::centredLeft, false);
-            bg.setColour(col::amber);
-            bg.setFont(font(Face::logo, 34.0f));
-            bg.drawText("SH-1T", juce::Rectangle<float>(214, 44, 140, 44), juce::Justification::centredLeft, false);
+            /* the name: SCH in the panel's own type, 1T in the accent, SYNTHESIZER */
+            {
+                auto lf = font(Face::logo, 56.0f);
+                const float w1 = juce::GlyphArrangement::getStringWidth(lf, "SCH");
+                bg.setFont(lf);
+                bg.setColour(col::legend.withAlpha(0.92f));
+                bg.drawText("SCH", juce::Rectangle<float>(46, 30, w1 + 4.0f, 64), juce::Justification::centredLeft, false);
+                bg.setColour(col::amber);
+                bg.drawText("1T", juce::Rectangle<float>(46 + w1 + 2.0f, 30, 120, 64), juce::Justification::centredLeft, false);
+            }
             bg.setColour(col::dim);
             bg.setFont(font(Face::title, 13.0f));
             bg.drawText("SYNTHESIZER   -   TRANCE GATE", juce::Rectangle<float>(50, 92, 300, 18), juce::Justification::centredLeft, false);
