@@ -266,7 +266,12 @@ void GalaProcessor::copyTone(int from, int to)
 
 juce::File GalaProcessor::patchFolder()
 {
-    return pdlg::docsOrAppData().getChildFile("GALA SH-1T").getChildFile("Patches");
+    /* Documents/SCH1T (until 1.5 Documents/GALA SH-1T: its contents come along once, the old folder left as it was) */
+    auto docs = pdlg::docsOrAppData();
+    auto now = docs.getChildFile("SCH1T"), old = docs.getChildFile("GALA SH-1T");
+    if (!now.isDirectory() && old.isDirectory())
+        old.copyDirectoryTo(now);
+    return now.getChildFile("Patches");
 }
 
 void GalaProcessor::patchToXml(const Patch &p, juce::XmlElement &x)

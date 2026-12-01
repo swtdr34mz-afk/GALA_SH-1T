@@ -1,4 +1,4 @@
-# GALA SH-1T — the plugin (VST3, AU on the Mac) and the standalone app, with JUCE 8.
+# SCH1T — the plugin (VST3, AU on the Mac) and the standalone app, with JUCE 8.
 #   cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release
 # JUCE comes from GitHub (or -DGALA_JUCE_DIR=/path/to/JUCE).
 cmake_minimum_required(VERSION 3.22)
@@ -44,7 +44,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 juce_add_plugin(Gala
-    PRODUCT_NAME "GALA SH-1T"
+    PRODUCT_NAME "SCH1T"
     COMPANY_NAME "swtdr34mz"
     BUNDLE_ID "com.swtdr34mz.galash1t"
     LV2URI "https://github.com/swtdr34mz-afk/GALA_SH-1T"

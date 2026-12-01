@@ -4,6 +4,10 @@ The newest first. To release a new version: raise the number in VERSION and put 
 "## <the new number>". After the merge into main the release is made by itself (auto-release.yml), the
 downloads are built into it, and the website and the Discord post follow.
 
+## 1.6.0
+<!-- no-announce -->
+- GALA SH-1T is now called SCH1T. Same synth, same sounds - your projects and patches load as before. When you update, delete the old GALA SH-1T plugin file, otherwise it shows up twice.
+
 ## 1.5.0
 <!-- no-announce -->
 - New look: own section colours (champagne, violet, rose), straight title tabs; the hand pad is now called AIR PAD.

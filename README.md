@@ -1,37 +1,39 @@
-# GALA SH-1T
+# SCH1T
+
+**Bis Version 1.5 hieß SCH1T „GALA SH-1T“.** Beim Update die alte `GALA SH-1T.vst3` (Mac: auch `GALA SH-1T.component`, `GALA SH-1T.app`) löschen, sonst steht das Plugin zweimal in der Liste. Eigene Patches werden beim ersten Start von `Dokumente/GALA SH-1T` nach `Dokumente/SCH1T` übernommen; alte Projekte laden wie gewohnt.
 
 A three-tone virtual analog synth in the spirit of the Roland **GAIA SH-01**, rebuilt as a modern **trance machine**:
 a **VST3** for Windows and the Mac, an **AU** for the Mac and a **standalone app**. By **swtdr34mz**.
 
 Unofficial: not made, endorsed or supported by Roland.
 
-![GALA SH-1T](docs/screenshot.png)
+![SCH1T](docs/screenshot.png)
 
 ## Download
 
 [Actions](https://github.com/swtdr34mz-afk/GALA_SH-1T/actions) → the newest green run → **Artifacts** at the bottom:
-`GALA-SH-1T-Windows` or `GALA-SH-1T-macOS` (a GitHub sign-in is needed for artifacts). Releases have them too.
+`SCH1T-Windows` or `SCH1T-macOS` (a GitHub sign-in is needed for artifacts). Releases have them too.
 
 ## Installieren (kurz auf Deutsch)
 
 **Windows (Cubase):**
 1. Zip entpacken.
-2. Den Ordner `GALA SH-1T.vst3` nach `C:\Program Files\Common Files\VST3\` kopieren.
-3. Cubase starten (oder *Studio → VST-PlugIn-Manager → Aktualisieren*). GALA SH-1T steht unter den Instrumenten,
+2. Den Ordner `SCH1T.vst3` nach `C:\Program Files\Common Files\VST3\` kopieren.
+3. Cubase starten (oder *Studio → VST-PlugIn-Manager → Aktualisieren*). SCH1T steht unter den Instrumenten,
    Hersteller swtdr34mz.
-4. `GALA SH-1T.exe` ist die Standalone-App. Audio- und MIDI-Gerät stellt man unter *Options* ein.
+4. `SCH1T.exe` ist die Standalone-App. Audio- und MIDI-Gerät stellt man unter *Options* ein.
 
 Windows SmartScreen kann beim ersten Start der App warnen (sie ist nicht signiert): *Weitere Informationen →
 Trotzdem ausführen*.
 
-**Mac (Ableton, Logic, ...):** Am besten die `.tar.gz` nehmen. `GALA SH-1T.vst3` nach `~/Library/Audio/Plug-Ins/VST3/`,
-`GALA SH-1T.component` nach `~/Library/Audio/Plug-Ins/Components/`. Dann einmal im Terminal:
+**Mac (Ableton, Logic, ...):** Am besten die `.tar.gz` nehmen. `SCH1T.vst3` nach `~/Library/Audio/Plug-Ins/VST3/`,
+`SCH1T.component` nach `~/Library/Audio/Plug-Ins/Components/`. Dann einmal im Terminal:
 ```
-xattr -cr ~/Library/Audio/Plug-Ins/VST3/"GALA SH-1T.vst3" ~/Library/Audio/Plug-Ins/Components/"GALA SH-1T.component"
+xattr -cr ~/Library/Audio/Plug-Ins/VST3/"SCH1T.vst3" ~/Library/Audio/Plug-Ins/Components/"SCH1T.component"
 ```
 Die Plugins laufen auf Apple Silicon und Intel-Macs (eine Datei für beide).
 
-**Linux (Bitwig, Reaper, Ardour, ...):** Die `.tar.gz` entpacken. `GALA SH-1T.vst3` nach `~/.vst3/` kopieren, `GALA SH-1T.lv2` nach `~/.lv2/`. Die App `GALA SH-1T` startet auch ohne DAW. 64 Bit, gebaut auf Ubuntu 22.04.
+**Linux (Bitwig, Reaper, Ardour, ...):** Die `.tar.gz` entpacken. `SCH1T.vst3` nach `~/.vst3/` kopieren, `SCH1T.lv2` nach `~/.lv2/`. Die App `SCH1T` startet auch ohne DAW. 64 Bit, gebaut auf Ubuntu 22.04.
 
 ## What it has (the GAIA's, from its owner's manual)
 
@@ -51,7 +53,7 @@ Die Plugins laufen auf Apple Silicon und Intel-Macs (eine Datei für beide).
 - **PHRASE RECORDER**: eight phrases of up to eight bars; notes, the bender and the knobs, recorded after a bar's
   count-in with a metronome, looped (overdub, rehearse with REC, erase while held), played back. Saved with the project.
 - **64 factory patches** in eight banks (leads, super saws, pads, basses, plucks and arps, trance gate, keys and bells,
-  FX and retro); WRITE keeps your own (Documents/GALA SH-1T/Patches).
+  FX and retro); WRITE keeps your own (Documents/SCH1T/Patches).
 
 ## What GALA adds
 
