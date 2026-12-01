@@ -1,6 +1,6 @@
 # GALA SH-1T
 
-A three-tone virtual analog synth in the manner of the Roland **GAIA SH-01**, rebuilt as a modern **trance machine**:
+A three-tone virtual analog synth in the spirit of the Roland **GAIA SH-01**, rebuilt as a modern **trance machine**:
 a **VST3** for Windows and the Mac, an **AU** for the Mac and a **standalone app**. By **swtdr34mz**.
 
 Unofficial: not made, endorsed or supported by Roland.
@@ -46,7 +46,7 @@ Die Plugins laufen auf Apple Silicon und Intel-Macs (eine Datei für beide).
 - **EFFECTS**: DIST / FUZZ / BIT CRASH, FLANGER / PHASER / PITCH SHIFTER, DELAY / PANNING DELAY (tempo sync), REVERB
   (room, plate, hall), LOW BOOST, each with its own parameters (the GAIA's CONTROL 1/2/3 and LEVEL).
 - **ARPEGGIO**: 64 variations, A1 to H8 (up, down, up and down, random, chords, trance pedal and bounce, bass, as played).
-- **D BEAM**: the mouse over the pad is the hand (or automate *D Beam*): PITCH, VOLUME or ASSIGN to 33 targets, with
+- **AIR PAD**: the mouse over the pad is the hand (or automate *Air Pad*): PITCH, VOLUME or ASSIGN to 33 targets, with
   polarity.
 - **PHRASE RECORDER**: eight phrases of up to eight bars; notes, the bender and the knobs, recorded after a bar's
   count-in with a metronome, looped (overdub, rehearse with REC, erase while held), played back. Saved with the project.

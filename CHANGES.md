@@ -4,6 +4,10 @@ The newest first. To release a new version: raise the number in VERSION and put 
 "## <the new number>". After the merge into main the release is made by itself (auto-release.yml), the
 downloads are built into it, and the website and the Discord post follow.
 
+## 1.5.0
+<!-- no-announce -->
+- New look: own section colours (champagne, violet, rose), straight title tabs; the hand pad is now called AIR PAD.
+
 ## 1.4.3
 <!-- no-announce -->
 - Some presets have new names (same sounds): Glitzer Trance Lead, Galaxie Strings.
