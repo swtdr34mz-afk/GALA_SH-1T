@@ -1157,7 +1157,7 @@ void Panel::build()
         L("MOD (TONE 2 > 1)", 896, 248, 160, 11.0f, col::amber);
         B(820, 266, 50, 26, [] { return Colours::transparentBlack; }, cycle(Bind::C(C_MOD)))->param = P_(Bind::C(C_MOD));
         add<Leds>(*this, Bind::C(C_MOD), juce::StringArray{"OFF", "SYNC", "RING"}, col::orange, true)->setBounds(874, 262, 112, 34);
-        F(662, 334, 492, Bind::T(T_PWM), "PWM", juce::Colour(0xff6aa8ff));
+        F(662, 334, 492, Bind::T(T_PWM), "PWM", col::blue.brighter(0.3f));
         F(718, 334, 492, Bind::T(T_PW), "PW");
         F(800, 334, 492, Bind::T(T_PENV_A), "A");
         F(856, 334, 492, Bind::T(T_PENV_D), "D");

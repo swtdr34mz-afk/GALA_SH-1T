@@ -3,6 +3,7 @@
 /* A picture of the editor (a PNG), without a window: for checking the panel's drawing; and the processor driven as a
  * host would (a note, its state out and back in).
  *   GalaShot out.png [scale] [patch] */
+#include <cstdlib>
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -45,8 +46,9 @@ int main(int argc, char **argv)
         for (auto *k : c->getChildren())
             if (auto *lv = dynamic_cast<GalaPanel::Live *>(k))
                 lv->poll();
-    {
-        /* a right-click (and a right-drag) on every control: the host's menu, never a new value */
+    if (std::getenv("GALA_NOCLICK") == nullptr) {
+        /* a right-click (and a right-drag) on every control: the host's menu, never a new value
+           (GALA_NOCLICK=1 skips it, for a clean picture without the popups it opens) */
         std::vector<float> before;
         for (auto *q : proc->getParameters())
             before.push_back(q->getValue());
