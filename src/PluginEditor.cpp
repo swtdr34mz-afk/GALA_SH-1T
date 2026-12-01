@@ -1044,7 +1044,7 @@ void Panel::build()
 
     /* ============================================================ D BEAM */
     const float Y0 = 132, Y1 = 512;
-    S(34, Y0, 184, Y1, "D BEAM", Colour(0xffd9d9d9));
+    S(34, Y0, 184, Y1, "AIR PAD", Colour(0xffd9d9d9));
     {
         auto *pad = add<DBeamPad>(*this);
         pad->setBounds(46, 166, 126, 150);

@@ -174,7 +174,7 @@ const ParamDef COMMON[NCOMMON] = {
     B("gate_t1", "Gate Tone 1", 1),
     B("gate_t2", "Gate Tone 2", 1),
     B("gate_t3", "Gate Tone 3", 1),
-    C("db_mode", "D Beam", 4, DB_OFF, DBMODE),
+    C("db_mode", "Air Pad", 4, DB_OFF, DBMODE),
     C("db_assign", "D Beam Assign", NDBTARGET, 12, DBTARGET_NAME),
     C("db_polarity", "D Beam Polarity", 2, 0, POL),
     C("db_tones", "D Beam Tones", 4, 0, DBTONES),

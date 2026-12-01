@@ -12,7 +12,7 @@ namespace glui
 namespace col
 {
 const juce::Colour body{0xffe2d9bd}, panel{0xff2a2c30}, panelDark{0xff1f2124}, section{0xff35383d}, legend{0xfff1f2f4},
-    dim{0xff9aa0a8}, amber{0xfff2a31b}, blue{0xff3f95e6}, cyan{0xff22d3ee}, red{0xffff3b2f}, green{0xff6ee04a},
+    dim{0xff9aa0a8}, amber{0xffd9b46a}, blue{0xff9b7be0}, cyan{0xffe0709e}, red{0xffff3b2f}, green{0xff6ee04a},
     orange{0xffff9a1f}, lcdBg{0xff0b1016}, lcd{0xff9fe7ff}, lcdDim{0xff3e6a7c};
 }
 

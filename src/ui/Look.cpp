@@ -98,18 +98,12 @@ void drawSection(juce::Graphics &g, juce::Rectangle<float> r, const juce::String
     g.setColour(accent);
     g.drawRoundedRectangle(r, 9.0f, 2.2f);
     if (title.isNotEmpty()) {
-        /* the title in its tab, cut at a slant as the GAIA's */
+        /* the title in its tab: straight, its outer corners rounded like the frame */
         auto f = font(Face::title, 18.0f);
         float w = GlyphArrangement::getStringWidth(f, title) + 26.0f;
         Path tab;
         float x = r.getX(), y = r.getY();
-        tab.startNewSubPath(x + 9.0f, y);
-        tab.lineTo(x + w + 12.0f, y);
-        tab.lineTo(x + w, y + 24.0f);
-        tab.lineTo(x, y + 24.0f);
-        tab.lineTo(x, y + 9.0f);
-        tab.quadraticTo(x, y, x + 9.0f, y);
-        tab.closeSubPath();
+        tab.addRoundedRectangle(x, y, w + 6.0f, 24.0f, 9.0f, 9.0f, true, false, false, true);
         g.setColour(col::panelDark);
         g.fillPath(tab);
         g.setColour(accent);

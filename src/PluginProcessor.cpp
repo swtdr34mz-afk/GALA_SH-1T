@@ -53,7 +53,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout GalaProcessor::createLayout(
                                                             juce::StringArray{"Real", "Fix"}, 0));
     layout.add(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"transpose", 1}, "Transpose", -5, 6, 0));
     layout.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"key_hold", 1}, "Key Hold", false));
-    layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"dbeam", 1}, "D Beam",
+    layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"dbeam", 1}, "Air Pad",
                                                            juce::NormalisableRange<float>(0.0f, 1.0f), 0.0f));
     layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"metronome", 1}, "Metronome",
                                                            juce::NormalisableRange<float>(0.0f, 1.0f), 0.5f));
