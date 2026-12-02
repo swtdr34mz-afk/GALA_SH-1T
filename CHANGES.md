@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+
+## 1.6.3
 - Fix: no more hanging notes when you change the patch while holding keys (e.g. from a poly patch to a mono one, or to a patch with the arpeggio on). Letting go of the keys now always ends the notes. (Thanks Phillix for the report!)
 
 ## 1.6.2
