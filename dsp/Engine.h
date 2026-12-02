@@ -224,6 +224,7 @@ private:
     void startVoice(Voice &v, int key, int note, float vel, bool retrig);
     int findVoice();
     void releaseVoice(Voice &v);
+    void releaseStray(int key, int from);
     void chunk();
     void clockChunk(double from, double to);
     void arpStep();
