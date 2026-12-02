@@ -7,6 +7,7 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- Fix: no more hanging notes when you change the patch while holding keys (e.g. from a poly patch to a mono one, or to a patch with the arpeggio on). Letting go of the keys now always ends the notes. (Thanks Phillix for the report!)
 
 ## 1.6.2
 - Fix: the window opens at the size you left it at again. The screen check from the last update shrank it too eagerly; now it only steps in when the window really would not fit on your screen. (Thanks Mywpmusic for the report!)

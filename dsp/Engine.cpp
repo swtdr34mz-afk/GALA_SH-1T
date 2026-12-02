@@ -319,13 +319,34 @@ void Engine::keyUp(int note)
     if (nKeys == 0)
         latchFresh = true;
     if (pat.com[C_ARP_ON]) {
-        if (!holdOn)
+        if (!holdOn) {
+            releaseStray(note, 0);                /* played before the patch switched the arp on */
             arpRebuild();
+        }
         return;
     }
     if (holdOn)
         return;
     stopNote(note);
+    if (pat.com[C_MONO])
+        releaseStray(note, 1);                    /* poly voices left from the patch before */
+}
+
+/* a key let go: any voice it still holds from before a patch change (poly -> mono, arp off -> on) ends too,
+ * so a patch change while playing never leaves a note hanging */
+void Engine::releaseStray(int key, int from)
+{
+    for (int i = from; i < MAXV; i++) {
+        Voice &v = V[i];
+        if (v.pendNote >= 0 && v.pendKey == key)
+            v.pendNote = -1;
+        if (v.key == key && v.note >= 0 && v.gate) {
+            if (susOn)
+                v.sus = true;
+            else
+                releaseVoice(v);
+        }
+    }
 }
 
 void Engine::keyHold(bool on)

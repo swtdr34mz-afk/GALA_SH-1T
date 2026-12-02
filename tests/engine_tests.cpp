@@ -298,5 +298,22 @@ int main()
     }
 
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
+    /* a patch change while keys are held: letting go ends every note (Phillix, Discord) */
+    e.prepare(48000.0);
+    for (int k = 0; k < NFACTORY; k++) {
+        e.panic();
+        e.setPatch(factory(k));
+        e.host(false, 0.0, 120.0, false);
+        e.noteOn(60, 0.8f);
+        e.noteOn(64, 0.8f);
+        run(e, 4800);
+        e.setPatch(factory((k + 1) % NFACTORY));
+        run(e, 2400);
+        e.noteOff(60);
+        e.noteOff(64);
+        run(e, 48000 * 12);
+        CHECK(e.voicesSounding() == 0, "patch %d -> %d while held: %d voices still sound", k, (k + 1) % NFACTORY, e.voicesSounding());
+    }
+
     return fails ? 1 : 0;
 }
