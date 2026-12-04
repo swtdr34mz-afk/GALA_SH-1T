@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- Fix: Phone remote times out on some Windows PCs. The QR code could carry the address of Windows' Mobile Hotspot instead of your Wi-Fi. The plugin now picks the Wi-Fi first, and a new Network button in the PHONE panel switches to the next address if your PC has several. (Thanks Mywpmusic for the report!)
+- Fix: Fast swipes on the phone remote no longer make a knob jump back and forth on a busy Wi-Fi.
 
 ## 1.6.3
 - Fix: no more hanging notes when you change the patch while holding keys (e.g. from a poly patch to a mono one, or to a patch with the arpeggio on). Letting go of the keys now always ends the notes. (Thanks Phillix for the report!)
