@@ -369,7 +369,9 @@ int main()
        usual (the brighter of before and after: a glide from one to the other is no click) - a click is a burst */
     {
         struct Ev { const char *what; int p, from, to; };
-        const Ev evs[] = {{"WAVE", toneIdx(0, T_WAVE), 0, 2}, {"FX ON", comIdx(C_MODFX), 0, 1}, {"FX OFF", comIdx(C_MODFX), 1, 0},
+        const Ev evs[] = {
+            {"DIST ON", comIdx(C_DIST), 0, 1}, {"DIST DRIVE", comIdx(C_DIST_DRIVE), 0, 127}, {"FUZZ DRIVE", comIdx(C_FUZZ_DRIVE), 0, 127},
+            {"WAVE", toneIdx(0, T_WAVE), 0, 2}, {"FX ON", comIdx(C_MODFX), 0, 1}, {"FX OFF", comIdx(C_MODFX), 1, 0},
                           {"FX TYPE", comIdx(C_MODFX), 1, 2}, {"CUTOFF jump", toneIdx(0, T_CUTOFF), 127, 60},
                           {"DELAY ON", comIdx(C_DELAY), 0, 1}, {"DELAY OFF", comIdx(C_DELAY), 1, 0}, {"REVERB ON", comIdx(C_REVERB), 0, 1},
                           {"REVERB OFF", comIdx(C_REVERB), 1, 0}, {"EFFECTS OFF", comIdx(C_FX_ON), 1, 0}};
