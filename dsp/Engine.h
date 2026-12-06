@@ -69,6 +69,7 @@ public:
     void keyHold(bool on);
     bool holding() const { return holdOn; }
     void allOff();
+    int keyDown(int note) const { return note >= 0 && note < 128 ? keyCount[note] : 0; }
     void panic();
     /* the host's transport: playing, its position (quarters), its tempo; sync: follow its tempo (else the patch's) */
     void host(bool playing, double ppq, double bpm, bool sync);
@@ -241,5 +242,6 @@ private:
     float envStep(Env &e, float a, float d, float s, float r, float dt, bool gate);
     float stepBeats() const;
     int clampi_(int v) const;
+    unsigned char keyCount[128] = {};   /* how often a key is down: a DAW may start a note again before ending it */
 };
 } // namespace gl
