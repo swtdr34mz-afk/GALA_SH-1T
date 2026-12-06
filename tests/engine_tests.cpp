@@ -315,5 +315,23 @@ int main()
         CHECK(e.voicesSounding() == 0, "patch %d -> %d while held: %d voices still sound", k, (k + 1) % NFACTORY, e.voicesSounding());
     }
 
+    /* the amp envelope's RELEASE all the way up: the note still sounds a second after the key (a release cut short
+       was a bug in SUPER GEMEIN - this keeps it from coming back) */
+    {
+        Engine e;
+        e.prepare(44100.0);
+        Patch p;
+        patchInit(p);
+        for (int t = 0; t < 3; t++) { p.tone[t][T_AENV_S] = 127; p.tone[t][T_AENV_R] = 127; }
+        e.setPatch(p);
+        run(e, 4410);
+        e.noteOn(60, 0.8f);
+        run(e, 22050);
+        e.noteOff(60);
+        run(e, 44100);                                   /* one second after the key */
+        Stats a = run(e, 4410);
+        std::printf("  release max: rms %.4f a second after the key\n", a.rms);
+        CHECK(a.rms > 0.001, "amp RELEASE at max: silent a second after the key (%.5f)", a.rms);
+    }
     return fails ? 1 : 0;
 }
