@@ -244,6 +244,8 @@ void Engine::dbeam(bool on, float v)
 /* ------------------------------------------------------------------ keys --- */
 void Engine::noteOn(int note, float vel)
 {
+    if (note >= 0 && note < 128 && vel > 0.0f && keyCount[note] < 255)
+        keyCount[note]++;
     note += transpose;
     if (note < 0 || note > 127)
         return;
@@ -256,6 +258,15 @@ void Engine::noteOn(int note, float vel)
 
 void Engine::noteOff(int note)
 {
+    /* the same note again before its end (a DAW's next chord sharing a note, its note-on before the old note-off):
+       the key counted twice, the old note-off does not cut the new note */
+    if (note >= 0 && note < 128) {
+        if (keyCount[note] > 1) {
+            keyCount[note]--;
+            return;
+        }
+        keyCount[note] = 0;
+    }
     note += transpose;
     if (note < 0 || note > 127)
         return;
@@ -404,6 +415,8 @@ void Engine::expression(float v) { exV = clampf(v, 0.0f, 1.0f); }
 
 void Engine::allOff()
 {
+    for (auto &k : keyCount)
+        k = 0;
     nKeys = nLatched = 0;
     latchFresh = true;
     for (int i = 0; i < nArpPlaying; i++)
