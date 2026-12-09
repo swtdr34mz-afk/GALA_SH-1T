@@ -7,7 +7,9 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
-- [minor] New: SCH1T for the MPC - the same engine on 12 touch pages (each tone's OSC, FILTER, envelopes and LFO, common, arpeggio and circuit mod, all effects, the trance gate), the 64 factory patches as MPC programs, the Q-Links on every page, 8 to 64 voices
+
+## 1.7.0
+- New: SCH1T for the MPC - the same engine on 12 touch pages (each tone's OSC, FILTER, envelopes and LFO, common, arpeggio and circuit mod, all effects, the trance gate), the 64 factory patches as MPC programs, the Q-Links on every page, 8 to 64 voices
 
 ## 1.6.12
 - MPE: switch it on in the patch menu - each note its own pitch bend (48 semitones), pressure and slide (CC 74); saved with the project
