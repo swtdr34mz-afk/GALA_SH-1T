@@ -414,6 +414,27 @@ void Engine::modWheel(float v)
         phraseRecord(PE_MOD, 0, (int)std::lround(mwV * 127.0f), 0);
 }
 void Engine::expression(float v) { exV = clampf(v, 0.0f, 1.0f); }
+void Engine::mpeBend(int ch, float x)
+{
+    if (!mpe || ch < 2 || ch > 16) { bend(x); return; }
+    chBend[ch] = clampf(x, -1.0f, 1.0f);
+    for (auto &v : V)
+        if (v.ch == ch) v.mbend = chBend[ch];
+}
+void Engine::mpePressure(int ch, float x)
+{
+    if (!mpe || ch < 2 || ch > 16) { (void)(x); return; }
+    chPress[ch] = clampf(x, 0.0f, 1.0f);
+    for (auto &v : V)
+        if (v.ch == ch) v.mpress = chPress[ch];
+}
+void Engine::mpeSlide(int ch, float x)
+{
+    if (!mpe || ch < 2 || ch > 16) return;
+    chSlide[ch] = clampf(x, 0.0f, 1.0f) - 0.5f;
+    for (auto &v : V)
+        if (v.ch == ch) v.mslide = chSlide[ch];
+}
 
 void Engine::allOff()
 {
@@ -526,6 +547,13 @@ void Engine::playNote(int key, int note, float vel)
 
 void Engine::startVoice(Voice &v, int key, int note, float vel, bool retrig)
 {
+    {   /* MPE: a note on its own channel starts with that channel's bend, pressure and slide */
+        const bool own = mpe && noteCh >= 2;
+        v.ch = noteCh;
+        v.mbend = own ? chBend[noteCh] : 0.0f;
+        v.mpress = own ? chPress[noteCh] : 0.0f;
+        v.mslide = own ? chSlide[noteCh] : 0.0f;
+    }
     bool fresh = v.note < 0;
     v.key = key;
     v.note = note;
@@ -1189,6 +1217,7 @@ void Engine::toneChunk(Voice &v, int t, float *L, float *R, float *mod2, bool wa
     semis += curve((float)pv(t, T_PENV_DEPTH)) * 48.0f * tv.pe;
     semis += curve((float)pv(t, T_LFO_PITCH)) * 12.0f * lfo + curve((float)P[T_MLFO_PITCH]) * 12.0f * mlfo;
     semis += ctlBend >= 0.0f ? ctlBend * (float)pat.com[C_BEND_UP] : ctlBend * (float)pat.com[C_BEND_DOWN];
+    if (mpe && v.ch >= 2) semis += v.mbend * 48.0f;   /* (MPE: the note's own bend) */
     if (pat.com[C_DB_MODE] == DB_PITCH)
         semis += dbS * 12.0f;
     semis += v.tolP * age * 0.14f + v.drP * drift * 0.3f + std::sin(cmWowPh) * drift * 0.04f;
@@ -1209,6 +1238,7 @@ void Engine::toneChunk(Voice &v, int t, float *L, float *R, float *mod2, bool wa
     if (gated)
         oct += pat.com[C_GATE_FILTER] / 63.0f * 4.0f * (gateNow - 1.0f);
     oct += v.tolF * age * 0.45f + v.drF * drift * 0.25f - age * 0.25f;
+    if (mpe && v.ch >= 2) oct += v.mslide * 4.0f + v.mpress * 2.0f;   /* (MPE: slide and pressure open the note's filter) */
     float fc = clampf(20.0f * std::exp2(oct), 15.0f, 0.46f * sr);
     float g = std::tan(PI * fc / sr);
     float r = clampf(pv(t, T_RESO) / 127.0f * (1.0f + v.tolR * age * 0.25f), 0.0f, 1.0f), k;

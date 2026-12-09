@@ -360,17 +360,25 @@ void GalaProcessor::prepareToPlay(double sampleRate, int)
 void GalaProcessor::handleMidi(const juce::MidiMessage &m)
 {
     Engine &e = *engine;
-    if (m.isNoteOn())
+    const int ch = m.getChannel();
+    e.setMpe(mpeOn.load());
+    if (m.isNoteOn()) {
+        e.noteChannel(ch);
         e.noteOn(m.getNoteNumber(), m.getFloatVelocity());
+        e.noteChannel(0);
+    }
     else if (m.isNoteOff())
         e.noteOff(m.getNoteNumber());
     else if (m.isPitchWheel())
-        e.bend((float)(m.getPitchWheelValue() - 8192) / 8192.0f);
+        e.mpeBend(ch, (float)(m.getPitchWheelValue() - 8192) / 8192.0f);
+    else if (m.isChannelPressure())
+        e.mpePressure(ch, (float)m.getChannelPressureValue() / 127.0f);   /* (MPE only: no aftertouch otherwise) */
     else if (m.isSustainPedalOn() || m.isSustainPedalOff())
         e.sustain(m.isSustainPedalOn());
     else if (m.isController()) {
         int cc = m.getControllerNumber();
         float v = (float)m.getControllerValue() / 127.0f;
+        if (cc == 74 && mpeOn.load() && ch >= 2) { e.mpeSlide(ch, v); return; }   /* (MPE slide: that note's) */
         switch (cc) {
         case 1: e.modWheel(v); break;
         case 11: e.expression(v); break;
@@ -558,6 +566,7 @@ void GalaProcessor::getStateInformation(juce::MemoryBlock &destData)
     state.setProperty("program", program, nullptr);
     state.setProperty("uiScale", (double)uiScale.load(), nullptr);
     state.setProperty("uiScaleSet", uiScaleSet.load(), nullptr);
+    state.setProperty("mpe", mpeOn.load(), nullptr);
     state.setProperty("selectedTones", selectedTones.load(), nullptr);
     state.setProperty("fxSelect", fxSelect.load(), nullptr);
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
@@ -612,6 +621,7 @@ void GalaProcessor::setStateInformation(const void *data, int sizeInBytes)
     program = (int)state.getProperty("program", 0);
     uiScale = (float)(double)state.getProperty("uiScale", 0.85);
     uiScaleSet = (bool)state.getProperty("uiScaleSet", false);
+    mpeOn = (bool)state.getProperty("mpe", false);
     selectedTones = juce::jlimit(1, 7, (int)state.getProperty("selectedTones", 1));
     fxSelect = juce::jlimit(0, 3, (int)state.getProperty("fxSelect", 0));
     apvts.replaceState(state);
