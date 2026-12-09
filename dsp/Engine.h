@@ -22,6 +22,7 @@
 #include "Dsp.h"
 #include "Fx.h"
 #include "Params.h"
+#include "swtd_vcm.h"
 
 namespace gl
 {
@@ -84,6 +85,7 @@ public:
     void dbeam(bool on, float v);
 
     void render(float *L, float *R, int n);
+    void setVcm(float amount);                   /* VCM 0..1: each voice its own fixed character (0: all alike) */
 
     /* the PHRASE RECORDER */
     void phraseRec();                            /* REC: standby; while recording: rehearse (and back) */
@@ -154,6 +156,8 @@ private:
 
     Patch pat;
     Voice V[MAXV];
+    swtd_vcm_card_t vcm[MAXV * 3];              /* VCM: a card per voice and tone */
+    float vcmAmt = -1.0f;
     FxChain fx;
     int nVoices = 32;
     float sr = 44100.0f;

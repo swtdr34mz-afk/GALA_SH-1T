@@ -7,6 +7,9 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- New: VCM (the program menu): every voice gets its own small, fixed character - a few cents off, a filter a little brighter or darker, a touch louder or quieter - like a real instrument built from voice cards. OFF by default, so existing sounds stay as they are
+- New: CLAP version in every download (Windows: put the .clap into C:\Program Files\Common Files\CLAP, Linux: ~/.clap; the Mac installer does it for you)
+<!-- no-announce -->
 
 ## 1.7.0
 - New: SCH1T for the MPC - the same engine on 12 touch pages (each tone's OSC, FILTER, envelopes and LFO, common, arpeggio and circuit mod, all effects, the trance gate), the 64 factory patches as MPC programs, the Q-Links on every page, 8 to 64 voices

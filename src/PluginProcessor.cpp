@@ -62,6 +62,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout GalaProcessor::createLayout(
         juce::AudioParameterFloatAttributes().withStringFromValueFunction([](float v, int) {
             return v <= 0.0001f ? juce::String("-inf") : juce::String(20.0f * std::log10(v * v * 2.0f), 1) + " dB";
         })));
+    /* VCM (not part of a sound: the instrument's own voice cards, for every sound; 0 = off) */
+    layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{ "vcm", 1 }, "VCM", juce::NormalisableRange<float>(0.0f, 100.0f, 1.0f), 0.0f,
+                                                           juce::AudioParameterFloatAttributes().withLabel("%")));
     return layout;
 }
 
@@ -360,6 +363,7 @@ void GalaProcessor::prepareToPlay(double sampleRate, int)
 void GalaProcessor::handleMidi(const juce::MidiMessage &m)
 {
     Engine &e = *engine;
+    if (auto *vcmp = apvts.getRawParameterValue("vcm")) e.setVcm(vcmp->load() / 100.0f);   /* (VCM) */
     const int ch = m.getChannel();
     e.setMpe(mpeOn.load());
     if (m.isNoteOn()) {
