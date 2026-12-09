@@ -198,6 +198,7 @@ jobs:
           $o = "SCH1T-Windows"
           New-Item -ItemType Directory -Force $o | Out-Null
           Copy-Item -Recurse "$a/VST3/SCH1T.vst3" $o/
+          Copy-Item -Recurse "$a/CLAP/SCH1T.clap" $o/
           Copy-Item README.md $o/
           Compress-Archive -Path $o -DestinationPath SCH1T-Windows.zip
 
@@ -218,8 +219,8 @@ jobs:
           a="build/Gala_artefacts/Release"
           o=SCH1T-macOS
           mkdir -p $o
-          cp -R "$a/VST3/SCH1T.vst3" "$a/AU/SCH1T.component" "$a/Standalone/SCH1T.app" $o/
-          for b in $o/*.vst3 $o/*.component $o/*.app; do codesign --force --deep -s - "$b"; done
+          cp -R "$a/VST3/SCH1T.vst3" "$a/CLAP/SCH1T.clap" "$a/AU/SCH1T.component" "$a/Standalone/SCH1T.app" $o/
+          for b in $o/*.vst3 $o/*.clap $o/*.component $o/*.app; do codesign --force --deep -s - "$b"; done
           cp README.md $o/
           lipo -info "$o/SCH1T.vst3/Contents/MacOS/SCH1T"
           ditto -c -k --sequesterRsrc --keepParent $o $o.zip
@@ -249,7 +250,7 @@ jobs:
           a="build/Gala_artefacts/Release"
           o=SCH1T-Linux
           mkdir -p $o
-          cp -R "$a/VST3/SCH1T.vst3" "$a/LV2/SCH1T.lv2" "$a/Standalone/SCH1T" $o/
+          cp -R "$a/VST3/SCH1T.vst3" "$a/CLAP/SCH1T.clap" "$a/LV2/SCH1T.lv2" "$a/Standalone/SCH1T" $o/
           cp README.md $o/
           tar czf $o.tar.gz $o
 

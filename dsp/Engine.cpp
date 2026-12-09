@@ -105,6 +105,7 @@ void Engine::prepare(double sampleRate)
 {
     sr = (float)sampleRate;
     fx.prepare(sr);
+    if (vcmAmt < 0.0f) setVcm(0.0f);
     for (auto &v : V) {
         v = Voice();
         for (auto &t : v.t)
@@ -1172,7 +1173,8 @@ void Engine::toneChunk(Voice &v, int t, float *L, float *R, float *mod2, bool wa
 
     /* CIRCUIT MOD: how old (0..1), this voice's parts */
     const float age = cmS * pat.com[C_CMOD_AGE] / 127.0f, drift = cmS * pat.com[C_CMOD_DRIFT] / 127.0f;
-    const float eT = v.tolE * age * 7.0f;          /* (its envelopes' timing caps: a little slower or faster) */
+    const swtd_vcm_card_t &vk = vcm[(int)(&v - V) * 3 + t];   /* VCM: this voice's card */
+    const float eT = v.tolE * age * 7.0f + (vk.env != 1.0f ? std::log2(vk.env) * (127.0f / 13.8f) : 0.0f);   /* (its envelopes' timing caps: a little slower or faster) */
 
     /* envelopes */
     float fe = envStep(tv.fe, pv(t, T_FENV_A) + eT, pv(t, T_FENV_D) + eT, pv(t, T_FENV_S) / 127.0f, pv(t, T_FENV_R) + eT, dt, v.gate);
@@ -1220,7 +1222,7 @@ void Engine::toneChunk(Voice &v, int t, float *L, float *R, float *mod2, bool wa
     if (mpe && v.ch >= 2) semis += v.mbend * 48.0f;   /* (MPE: the note's own bend) */
     if (pat.com[C_DB_MODE] == DB_PITCH)
         semis += dbS * 12.0f;
-    semis += v.tolP * age * 0.14f + v.drP * drift * 0.3f + std::sin(cmWowPh) * drift * 0.04f;
+    semis += v.tolP * age * 0.14f + v.drP * drift * 0.3f + std::sin(cmWowPh) * drift * 0.04f + vk.cents * 0.01f;
     float inc = minf(hzOf(semis) / sr, 0.45f);
 
     /* the pulse's width: PW, PWM (the LFO) */
@@ -1237,18 +1239,18 @@ void Engine::toneChunk(Voice &v, int t, float *L, float *R, float *mod2, bool wa
     bool gated = pat.com[C_GATE_ON] && pat.com[C_GATE_T1 + t];
     if (gated)
         oct += pat.com[C_GATE_FILTER] / 63.0f * 4.0f * (gateNow - 1.0f);
-    oct += v.tolF * age * 0.45f + v.drF * drift * 0.25f - age * 0.25f;
+    oct += v.tolF * age * 0.45f + v.drF * drift * 0.25f - age * 0.25f + vk.cutoff;
     if (mpe && v.ch >= 2) oct += v.mslide * 4.0f + v.mpress * 2.0f;   /* (MPE: slide and pressure open the note's filter) */
     float fc = clampf(20.0f * std::exp2(oct), 15.0f, 0.46f * sr);
     float g = std::tan(PI * fc / sr);
-    float r = clampf(pv(t, T_RESO) / 127.0f * (1.0f + v.tolR * age * 0.25f), 0.0f, 1.0f), k;
+    float r = clampf(pv(t, T_RESO) / 127.0f * (1.0f + v.tolR * age * 0.25f) + vk.reso, 0.0f, 1.0f), k;
     if (mode == F_PKG)
         k = 1.0f / (0.7f + r * 6.0f);
     else
         k = (slope24 ? 0.765f : 1.414f) * (1.0f - 0.985f * std::pow(r, 0.9f));
 
     /* the amp: LEVEL, its envelope, velocity, the LFO's tremolo, the gate */
-    float lv = pv(t, T_LEVEL) / 127.0f * (1.0f + v.tolL * age * 0.18f);
+    float lv = pv(t, T_LEVEL) / 127.0f * (1.0f + v.tolL * age * 0.18f) * vk.level;
     float velA = 1.0f - pat.com[C_LEVEL_VEL] / 63.0f * (1.0f - v.vel);
     float aa = curve((float)pv(t, T_LFO_AMP)), am = curve((float)P[T_MLFO_AMP]) * ctlMw;
     float trem = 1.0f - std::fabs(aa) * (1.0f - (aa >= 0 ? lfo : -lfo)) * 0.5f;
@@ -1674,4 +1676,13 @@ void Engine::render(float *L, float *R, int n)
         gpos++;
     }
 }
+
+void Engine::setVcm(float amount)
+{
+    amount = amount < 0.0f ? 0.0f : amount > 1.0f ? 1.0f : amount;
+    if (amount == vcmAmt) return;
+    vcmAmt = amount;
+    swtd_vcm_make(vcm, MAXV, 3, swtd_vcm_seed("sch1t"), amount);
+}
+
 } // namespace gl
