@@ -40,7 +40,7 @@ int mpcIndex(int p)                      /* (mpc/plugin/src/Sch1tMpc.cpp) */
 
 enum Kind { KNOB, FADER, TOGGLE, RADIO, CYCLE, PRESS };
 struct Ctl { int p; Kind k; const char *label; };
-struct Sec { const char *title; Colour acc; std::vector<Ctl> c; int cols = 2; };
+struct Sec { const char *title; Colour acc; std::vector<Ctl> c; int cols = 2; bool keysTop = false; };   /* keysTop: the keys in a row over the knobs */
 struct Page { const char *name; int key, sub; std::vector<Sec> s; std::vector<std::vector<int>> q; };
 
 const char *KEYS[6] = { "TONE 1", "TONE 2", "TONE 3", "COMMON", "FX", "DELAY" };
@@ -84,19 +84,19 @@ std::vector<Page> pages()
         { "COMMON", 3, 0, {
             { "VOICE", WHITE, { { C(C_PORTA_TIME), KNOB, "PORTA TIME" }, { C(C_OCTAVE), KNOB, "OCTAVE" },
                                 { C(C_BEND_UP), KNOB, "BEND UP" }, { C(C_BEND_DOWN), KNOB, "BEND DOWN" },
-                                { C(C_MONO), TOGGLE, "MONO" }, { C(C_LEGATO), TOGGLE, "LEGATO" }, { C(C_PORTA), TOGGLE, "PORTAMENTO" } }, 2 },
+                                { C(C_FENV_VEL), KNOB, "F.ENV VELO" }, { C(C_LEVEL_VEL), KNOB, "LEVEL VELO" },
+                                { C(C_MONO), TOGGLE, "MONO" }, { C(C_LEGATO), TOGGLE, "LEGATO" }, { C(C_PORTA), TOGGLE, "PORTAMENTO" },
+                                { C(C_LFO_KEYTRIG), TOGGLE, "LFO KEY TRIG" } }, 3 },
             { "SYNC / RING", col::orange, { { C(C_MOD), RADIO, "TONE 2 > 1" } } },
-            { "VELOCITY", WHITE, { { C(C_FENV_VEL), KNOB, "FILTER ENV" }, { C(C_LEVEL_VEL), KNOB, "LEVEL" },
-                                   { C(C_LFO_KEYTRIG), TOGGLE, "LFO KEY TRIG" } }, 1 },
             { "PATCH", WHITE, { { VOL, KNOB, "LEVEL" }, { C(C_TEMPO), KNOB, "TEMPO" }, { P_VOICES, CYCLE, "VOICES" },
                                 { P_INIT, PRESS, "INIT" } }, 1 } },
           { { C(C_PORTA_TIME), C(C_OCTAVE), C(C_BEND_UP), C(C_BEND_DOWN) }, { C(C_FENV_VEL), C(C_LEVEL_VEL), VOL, C(C_TEMPO) } } },
         { "ARP", 3, 1, {
             { "ARPEGGIO", col::amber, { { C(C_ARP_VAR), KNOB, "PATTERN" }, { C(C_TEMPO), KNOB, "TEMPO" },
-                                        { C(C_ARP_ON), TOGGLE, "ARPEGGIO" } }, 1 },
+                                        { C(C_ARP_ON), TOGGLE, "ARPEGGIO" } }, 1, true },
             { "CIRCUIT MOD", col::orange, { { C(C_CMOD_AGE), KNOB, "AGE" }, { C(C_CMOD_DRIFT), KNOB, "DRIFT" },
-                                            { C(C_CMOD_NOISE), KNOB, "NOISE" }, { C(C_CMOD), TOGGLE, "CIRCUIT MOD" } }, 3 },
-            { "LOW BOOST", WHITE, { { C(C_LB_AMOUNT), KNOB, "AMOUNT" }, { C(C_LOWBOOST), TOGGLE, "LOW BOOST" } }, 1 } },
+                                            { C(C_CMOD_NOISE), KNOB, "NOISE" }, { C(C_CMOD), TOGGLE, "CIRCUIT MOD" } }, 3, true },
+            { "LOW BOOST", WHITE, { { C(C_LB_AMOUNT), KNOB, "AMOUNT" }, { C(C_LOWBOOST), TOGGLE, "LOW BOOST" } }, 1, true } },
           { { C(C_ARP_VAR), C(C_TEMPO), -1, -1 }, { C(C_CMOD_AGE), C(C_CMOD_DRIFT), C(C_CMOD_NOISE), C(C_LB_AMOUNT) } } },
         { "FX", 4, 0, {
             { "EFFECTS", WHITE, { { C(C_FX_ON), TOGGLE, "EFFECTS" }, { C(C_DIST), RADIO, "DIST BLOCK" } } },
@@ -176,7 +176,7 @@ juce::String vtext(int p, int v)
 juce::uint32 seedOf(int p, int salt) { return (juce::uint32)(p * 2654435761u) ^ (juce::uint32)(salt * 40503u); }
 
 /* --------------------------------------------------------------------------- the geometry --- */
-constexpr float KW = 74.0f, FW = 48.0f, BCOL = 100.0f, CELL_H = 48.0f, GROUP_GAP = 14.0f, GROUP_LABEL = 16.0f;
+constexpr float KW = 74.0f, FW = 48.0f, BCOL = 124.0f, CELL_H = 56.0f, GROUP_GAP = 14.0f, GROUP_LABEL = 16.0f;
 constexpr float FADER_Y = 78.0f, FADER_LEN = 236.0f;
 constexpr float LCD_H = 16.0f;           /* a choice knob's value, under it */
 
@@ -193,33 +193,36 @@ struct Txt { Rectangle<float> r; juce::String s; float size; };
 struct Plate { Rectangle<float> r; juce::String title; Colour acc; };
 struct Layout { std::vector<Item> items; std::vector<Plate> plates; std::vector<Txt> texts; };
 
-float secWidth(const Sec &s)
+/* a section's width: its knobs' and faders' columns (they grow with the room) and its keys' column (fixed) */
+float flexWidth(const Sec &s)
 {
     int nk = 0, nf = 0;
+    for (auto &c : s.c) { if (c.k == KNOB) nk++; else if (c.k == FADER) nf++; }
+    return (float)nf * FW + (float)(nk ? juce::jmin(s.cols, nk) : 0) * KW;
+}
+float fixedWidth(const Sec &s)
+{
     bool keys = false;
-    for (auto &c : s.c) {
-        if (c.k == KNOB) nk++;
-        else if (c.k == FADER) nf++;
-        else keys = true;
-    }
-    int cols = nk ? juce::jmin(s.cols, nk) : 0;
-    return (float)nf * FW + (float)cols * KW + (keys ? BCOL : 0.0f) + 20.0f;
+    for (auto &c : s.c) keys |= c.k != KNOB && c.k != FADER;
+    return (keys && !s.keysTop ? BCOL : 0.0f) + 20.0f;
 }
 
 Layout layout(const Page &pg)
 {
     Layout L;
-    float need = 0;
-    for (auto &s : pg.s) need += secWidth(s);
+    /* the whole width: the knobs' and faders' columns take what the keys leave (room for fingers on a 7" screen) */
+    float flex = 0, fixed = 0;
+    for (auto &s : pg.s) { flex += flexWidth(s); fixed += fixedWidth(s); }
     const float gap = 10.0f, avail = W - 16.0f - gap * (float)(pg.s.size() - 1);
-    float grow = juce::jlimit(0.85f, 1.25f, avail / need), spare = juce::jmax(0.0f, avail - need * grow);
+    float grow = flex > 0 ? juce::jmax(0.85f, (avail - fixed) / flex) : 1.0f;
+    float spare = juce::jmax(0.0f, avail - fixed - flex * grow);
     float x = 8.0f + spare * 0.5f;
     const float ptop = 10.0f, pbot = H - 26.0f;
     const float top = ptop + 40.0f, bottom = pbot - 12.0f;   /* (the controls' room: under the tab) */
     for (auto &s : pg.s) {
-        float w = secWidth(s) * grow;
+        float w = flexWidth(s) * grow + fixedWidth(s);
         L.plates.push_back({ { x, ptop, w, pbot - ptop }, s.title, s.acc });
-        float cx = x + 10.0f * grow;
+        float cx = x + 10.0f;
         std::vector<const Ctl *> kn, bt;
         for (auto &c : s.c) {
             if (c.k == FADER) {
@@ -235,12 +238,13 @@ Layout layout(const Page &pg)
         }
         if (!kn.empty()) {
             int cols = juce::jmin(s.cols, (int)kn.size()), rows = ((int)kn.size() + cols - 1) / cols;
-            float d = rows <= 2 ? 66.0f : 52.0f;
             bool anyLcd = false;
             for (auto *k : kn) anyLcd |= k->p >= 0 && listed(k->p);
-            float cellH = 20.0f + d + (anyLcd ? LCD_H + 6.0f : 0.0f) + 18.0f;
-            float y0 = top + (bottom - top - cellH * (float)rows) * 0.5f;
-            float kw = KW * grow;
+            /* the knobs as large as their cell allows, the rows spread over the whole height */
+            const float ktop = s.keysTop ? top + 58.0f : top;
+            float kw = KW * grow, cellH = (bottom - ktop) / (float)rows, extraH = 20.0f + (anyLcd ? LCD_H + 6.0f : 0.0f);
+            float d = juce::jlimit(48.0f, 112.0f, juce::jmin(kw * 0.96f, cellH - extraH - 6.0f));   /* (drawKnob leaves room for its scale) */
+            float y0 = ktop + (cellH - (d + extraH)) * 0.5f;
             for (size_t i = 0; i < kn.size(); i++) {
                 int col = (int)i % cols, row = (int)i / cols;
                 /* (the last row, short: its knobs in the middle) */
@@ -258,8 +262,18 @@ Layout layout(const Page &pg)
             cx += (float)cols * kw;
         }
         /* the keys: a block in the middle of the controls' room, between the last control and the edge */
-        if (!bt.empty()) {
-            float bw = BCOL * grow - 10.0f;
+        if (!bt.empty() && s.keysTop) {   /* a row of keys under the tab, the knobs below them */
+            float n = (float)bt.size(), bw = juce::jmin(BCOL - 10.0f, (w - 24.0f - 8.0f * (n - 1.0f)) / n), total = bw * n + 8.0f * (n - 1.0f);
+            float bx = x + (w - total) * 0.5f;
+            for (auto *c : bt) {
+                Item it{ c->k == TOGGLE ? Item::ITOGGLE : c->k == PRESS ? Item::IPRESS : Item::ICYCLE, c->p };
+                it.label = c->label; it.acc = s.acc;
+                it.r = { bx, top - 4.0f, bw, 50.0f };
+                L.items.push_back(it);
+                bx += bw + 8.0f;
+            }
+        } else if (!bt.empty()) {
+            float bw = BCOL - 10.0f;
             float bx = bt.size() == s.c.size() ? x + (w - bw) * 0.5f : (cx + x + w - bw) * 0.5f;
             int cells = 0;
             float extra = 0;
@@ -307,7 +321,9 @@ void key(juce::Graphics &g, Rectangle<float> r, Colour lit, bool down, const juc
 {
     drawButton(g, r, lit, down, false, (int)(seed & 0xffff));
     g.setColour(lit.isTransparent() ? Colour(0xffe9e9ea).withAlpha(0.85f) : juce::Colours::black.withAlpha(0.82f));
-    g.setFont(font(Face::title, juce::jmin(16.0f, r.getHeight() * 0.42f)));
+    float th = juce::jmin(17.0f, r.getHeight() * 0.42f);
+    while (th > 8.0f && juce::GlyphArrangement::getStringWidth(font(Face::title, th), text) > r.getWidth() - 14.0f) th -= 0.5f;
+    g.setFont(font(Face::title, th));
     g.drawFittedText(text, r.reduced(6.0f, 2.0f).translated(0.0f, down ? 1.0f : 0.0f).toNearestInt(), juce::Justification::centred, 1, 0.7f);
 }
 
