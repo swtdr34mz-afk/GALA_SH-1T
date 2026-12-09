@@ -894,10 +894,15 @@ void Panel::patchMenu()
     m.addItem(1000, "WRITE (save as user patch) ...");
     m.addItem(1001, "INIT PATCH");
     m.addItem(1002, "Open the patch folder");
+    m.addItem(900000, "MPE (each note its own bend, pressure, slide)", true, proc.mpeOn.load());
     juce::Component::SafePointer<Panel> self(this);
     m.showMenuAsync(juce::PopupMenu::Options(), [self](int r) {
         if (!self || r <= 0)
             return;
+        if (r == 900000) {
+            self->proc.mpeOn = !self->proc.mpeOn.load();
+            return;
+        }
         if (r == 1000)
             self->writeDialog();
         else if (r == 1001)
