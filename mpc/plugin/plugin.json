@@ -1,0 +1,17 @@
+{
+  "name": "SCH1T",
+  "manufacturer": "swtdr34mz",
+  "version": "1.6.12",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "Sch1",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/sch1t-arm32.so",
+  "file64": "VST/sch1t-arm64.so",
+  "description": "SCH1T: a three-tone virtual-analogue polysynth in the spirit of the 2010s performance synths. Three tones a patch, each with its own oscillator (saw, square, PWM, triangle, sine, noise, super saw), filter, amp and LFOs; sync and ring, a trance gate, an arpeggio, circuit mod, and the effects chain (dist, flanger, phaser, pitch shifter, delay, reverb, low boost). The same engine as the SCH1T VST3.",
+  "author": "swtdr34mz",
+  "url": "https://github.com/swtdr34mz-afk/GALA_SH-1T",
+  "license": "MPL-2.0"
+}
