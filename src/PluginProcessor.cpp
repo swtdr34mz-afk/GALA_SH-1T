@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (GALA SH-1T) */
 #include "PluginProcessor.h"
+#include "SwtdPresets.h"
 #include "PanelDialog.h"
 #include "PluginEditor.h"
 
@@ -302,14 +303,17 @@ bool GalaProcessor::patchFromXml(const juce::XmlElement &x, Patch &p)
 void GalaProcessor::loadUserPatches()
 {
     userPatches.clear();
-    auto files = patchFolder().findChildFiles(juce::File::findFiles, false, "*.gala");
-    files.sort();
+    userCategories.clear();
+    /* every subfolder is a category (Bass, Pads ...); loose files first, the old bank (Legacy) last */
+    auto files = swtd::presets::files(patchFolder(), "*.gala");
     for (auto &f : files)
         if (auto xml = juce::XmlDocument::parse(f))
             if (xml->hasTagName("GALAPATCH")) {
                 Patch p;
-                if (patchFromXml(*xml, p))
+                if (patchFromXml(*xml, p)) {
                     userPatches.push_back(p);
+                    userCategories.push_back(swtd::presets::categoryOf(f, patchFolder()));
+                }
             }
 }
 
