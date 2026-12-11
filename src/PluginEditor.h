@@ -13,6 +13,7 @@
  *   bottom     the bender and the mod lever, a keyboard, the patch level and the volume */
 #pragma once
 #include "TipsText.h"
+#include "ManualText.h"
 #include "PluginProcessor.h"
 #include "ui/Look.h"
 #include "SectionZoom.h"
