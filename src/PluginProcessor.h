@@ -81,6 +81,7 @@ public:
     /* the patch: its name, the user's own patches (WRITE): files in Documents/GALA SH-1T/Patches */
     juce::String patchName() const;
     std::vector<gl::Patch> userPatches;
+    std::vector<juce::String> userCategories;   /* the subfolder each one is in ("" = none) */
     static juce::File patchFolder();
     void loadUserPatches();
     /* the folder read again (after an import): the sound playing keeps its number */

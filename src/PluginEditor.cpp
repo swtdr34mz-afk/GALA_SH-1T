@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (GALA SH-1T) */
 #include "PluginEditor.h"
+#include "SwtdPresets.h"
 #include "PanelDialog.h"
 #include "PatchFolderIO.h"
 #include "WindowSize.h"
@@ -886,8 +887,9 @@ void Panel::patchMenu()
     }
     if (!proc.userPatches.empty()) {
         juce::PopupMenu u;
-        for (size_t i = 0; i < proc.userPatches.size(); i++)
-            u.addItem(1 + NFACTORY + (int)i, proc.userPatches[i].name, true, proc.getCurrentProgram() == NFACTORY + (int)i);
+        swtd::presets::addGrouped(u, proc.userCategories, proc.getCurrentProgram() - NFACTORY, [this](juce::PopupMenu &t, int i) {
+            t.addItem(1 + NFACTORY + i, proc.userPatches[(size_t)i].name, true, proc.getCurrentProgram() == NFACTORY + i);
+        });
         m.addSubMenu("USER", u);
     }
     m.addSeparator();
