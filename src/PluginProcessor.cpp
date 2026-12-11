@@ -4,6 +4,7 @@
 #include "SwtdPresets.h"
 #include "PanelDialog.h"
 #include "PluginEditor.h"
+#include "SwtdFolder.h"
 
 using namespace gl;
 
@@ -271,8 +272,7 @@ void GalaProcessor::copyTone(int from, int to)
 juce::File GalaProcessor::patchFolder()
 {
     /* Documents/SCH1T (until 1.5 Documents/GALA SH-1T: its contents come along once, the old folder left as it was) */
-    auto docs = pdlg::docsOrAppData();
-    auto now = docs.getChildFile("SCH1T"), old = docs.getChildFile("GALA SH-1T");
+    auto now = swtd::folder::of("SCH1T"), old = swtd::folder::of("GALA SH-1T");
     if (!now.isDirectory() && old.isDirectory())
         old.copyDirectoryTo(now);
     return now.getChildFile("Patches");
