@@ -305,7 +305,7 @@ void GalaProcessor::loadUserPatches()
     userPatches.clear();
     userCategories.clear();
     /* every subfolder is a category (Bass, Pads ...); loose files first, the old bank (Legacy) last */
-    auto files = swtd::presets::files(patchFolder(), "*.gala");
+    auto files = swtd::presets::files(patchFolder(), "*.gala", {"GALA SH-1T"});
     for (auto &f : files)
         if (auto xml = juce::XmlDocument::parse(f))
             if (xml->hasTagName("GALAPATCH")) {
