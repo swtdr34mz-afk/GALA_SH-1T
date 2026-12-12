@@ -7,7 +7,7 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
-- Facelift, step 1: one light for everything that glows (cyan, lit from inside the keys), quiet grey frames, a matte black powder-coat panel with the lamp's soft sheen, the display behind smoked glass; the keyboard is gone (play from a controller or the DAW), bender, mod lever and output sit in a slim bottom row [minor]
+- Facelift, step 1: one light for everything that glows (cyan, lit from inside the keys), quiet grey frames, a smooth satin black plastic panel like the original's (no grain) with the lamp's soft sheen, dark blue-grey section insets, the display behind smoked glass; the keyboard is gone (play from a controller or the DAW), bender, mod lever and output sit in a slim bottom row [minor]
 
 ## 1.7.6
 - Your own files (presets, settings) now live together in one main folder, Documents/swtdr34mz/<plugin>, instead of a folder per plugin directly in Documents. An existing folder moves in by itself on the first start. <!-- no-announce -->

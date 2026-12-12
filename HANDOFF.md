@@ -6,6 +6,8 @@
 - Schritt 1 fertig: Palette (Look.h col::glow), schwarzes Gehaeuse, matter Pulverlack mit Lampenschein links, Tasten
   mit Licht von innen (Look.cpp drawButton nach F1VE), Display hinter Rauchglas (Lcd::glass), alte Schlieren raus.
   Bild: docs/facelift-step1.png. Render: cmake -DGALA_SNAPSHOT=ON, GALA_NOCLICK=1 GalaShot out.png 1
+- Panel glatt wie das Original (12.12. mittags, Toms Wunsch): keine Koernung, satiniertes schwarzes Kunststoff,
+  Sektionen innen dunkles Blaugrau. Offen: Original hat farbige Rahmen (LFO blau, OSC orange) und weisses Gehaeuse.
 - Naechste Schritte (nach Toms Feedback): Regler/Fader nach GAIA-Fotos mit eigener Abnutzung je Regler, Logo als
   abgenutzter Aufkleber, Layout luftiger (Spalten fluchten), danach Section-Zoom-Bilder pruefen; dann FIKH-ST.
 

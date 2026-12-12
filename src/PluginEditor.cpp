@@ -1625,8 +1625,7 @@ void Panel::paint(juce::Graphics &g)
             juce::Path ring(body);
             ring.setUsingNonZeroWinding(false);
             ring.addPath(panel);
-            drawSurface(tg, ring, 1, sc, 0.16f);
-            drawSurface(tg, panel, 0, sc, 0.11f);
+            drawSurface(tg, ring, 1, sc, 0.05f);   /* (smooth plastic, as on the original: no grain on the panel) */
         }
         dust = juce::Image(juce::Image::ARGB, w, h, true);
         {

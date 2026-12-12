@@ -13,7 +13,7 @@ namespace col
 {
 /* (facelift 12.12.2026: one light for everything that glows - cyan; the frames and the print in quiet greys, as on
    the original) */
-const juce::Colour body{0xff17181b}, panel{0xff24262a}, panelDark{0xff1b1c1f}, section{0xff2a2c30}, legend{0xffe9ebee},
+const juce::Colour body{0xff17181b}, panel{0xff24262a}, panelDark{0xff1b1c1f}, section{0xff2c323b}, legend{0xffe9ebee},
     dim{0xff9aa0a8}, frame{0xff5b6067}, amber{0xffc3c7cd}, blue{0xffc3c7cd}, glow{0xff2ee6ff}, cyan{0xff2ee6ff},
     red{0xff2ee6ff}, green{0xff2ee6ff}, orange{0xff2ee6ff}, lcdBg{0xff0b1016}, lcd{0xff9fe7ff}, lcdDim{0xff3e6a7c};
 }

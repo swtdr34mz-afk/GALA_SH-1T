@@ -73,7 +73,7 @@ void drawBody(juce::Graphics &g, juce::Rectangle<float> r)
     /* the panel: matte black powder coat. The studio lamp stands to the left: its light is part of the paint, a wide
        soft brightening that runs out over the panel (no beam, no edge) */
     auto p = r.reduced(16.0f);
-    g.setGradientFill(ColourGradient(Colour(0xff2a2c30), p.getX(), p.getY(), Colour(0xff1d1f22), p.getX(), p.getBottom(), false));
+    g.setGradientFill(ColourGradient(Colour(0xff1a1b1d), p.getX(), p.getY(), Colour(0xff0f1011), p.getX(), p.getBottom(), false));
     g.fillRoundedRectangle(p, 14.0f);
     {
         Graphics::ScopedSaveState ss(g);
@@ -81,9 +81,10 @@ void drawBody(juce::Graphics &g, juce::Rectangle<float> r)
         clip.addRoundedRectangle(p, 14.0f);
         g.reduceClipRegion(clip);
         float cx = p.getX() + p.getWidth() * 0.10f, cy = p.getY() + p.getHeight() * 0.22f;
-        ColourGradient lamp(Colours::white.withAlpha(0.075f), cx, cy, Colours::white.withAlpha(0.0f), cx + p.getWidth() * 0.62f, cy, true);
-        lamp.addColour(0.35, Colours::white.withAlpha(0.035f));
-        lamp.addColour(0.70, Colours::white.withAlpha(0.008f));
+        /* satin plastic: the lamp shows as a soft, wide glow (stronger than on paint), no edges */
+        ColourGradient lamp(Colours::white.withAlpha(0.11f), cx, cy, Colours::white.withAlpha(0.0f), cx + p.getWidth() * 0.62f, cy, true);
+        lamp.addColour(0.25, Colours::white.withAlpha(0.06f));
+        lamp.addColour(0.60, Colours::white.withAlpha(0.015f));
         g.setGradientFill(lamp);
         g.fillEllipse(Rectangle<float>(p.getWidth() * 1.24f, p.getHeight() * 1.5f).withCentre({cx, cy}));
         /* (the far side a touch deeper) */
@@ -97,7 +98,8 @@ void drawBody(juce::Graphics &g, juce::Rectangle<float> r)
 void drawSection(juce::Graphics &g, juce::Rectangle<float> r, const juce::String &title, juce::Colour accent)
 {
     using namespace juce;
-    g.setColour(col::section);
+    /* the section's inset: a dark blue-grey, smooth, a hair lighter at the top (as on the original's panel) */
+    g.setGradientFill(juce::ColourGradient(col::section.brighter(0.08f), r.getX(), r.getY(), col::section.darker(0.12f), r.getX(), r.getBottom(), false));
     g.fillRoundedRectangle(r, 9.0f);
     g.setColour(Colours::black.withAlpha(0.35f));
     g.drawRoundedRectangle(r.translated(0.0f, 1.5f), 9.0f, 1.5f);
