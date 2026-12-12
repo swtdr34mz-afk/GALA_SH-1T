@@ -38,7 +38,7 @@ const char *const TONE_SHORT[NTONE] = {
     "Level", "A.Env A", "A.Env D", "A.Env S", "A.Env R", "Pan",
     "LFO Shape", "LFO Sync", "LFO Rate", "LFO Fade", "LFO Pitch", "LFO Filt", "LFO Amp", "LFO Pan",
     "ML Shape", "ML Sync", "ML Rate", "ML Pitch", "ML Filt", "ML Amp", "ML Pan" };
-const char *const COMMON_SHORT[NCOMMON] = {
+constexpr const char *COMMON_SHORT[NCOMMON] = {
     "Sync/Ring", "Mono", "Legato", "Portamento", "Porta Time", "Octave", "Bend Up", "Bend Down", "Tempo", "LFO KeyTrig",
     "FEnv Vel", "Level Vel", "Patch Level",
     "Arpeggio", "Arp Pattern",
@@ -56,8 +56,12 @@ const char *const COMMON_SHORT[NCOMMON] = {
     "Trance Gate", "Gate Pattrn", "Gate Rate", "Gate Length", "Gate Swing", "Gate Attack", "Gate Rel", "Gate Depth",
     "Gate Filter", "Gate T1", "Gate T2", "Gate T3",
     "Air Pad", "D Beam Assn", "D Beam Pol", "D Beam Tone",
-    "Circuit Mod", "CMod Age", "CMod Drift", "CMod Noise" };
-static_assert(sizeof COMMON_SHORT / sizeof COMMON_SHORT[0] == NCOMMON, "a name for every common parameter");
+    "Circuit Mod", "CMod Age", "CMod Drift", "CMod Noise",
+    "Low Split", "Split Point", "Split Oct",
+    "Pump", "Pump Depth", "Pump Rate", "Pump Shape" };
+/* (sized by NCOMMON, so a missing name would be a null pointer: the MPC plugin crashed on load. Every name there:) */
+constexpr bool allNamed() { for (auto *n : COMMON_SHORT) if (n == nullptr) return false; return true; }
+static_assert(allNamed(), "a name for every common parameter");
 
 std::string shortName(int p)
 {
