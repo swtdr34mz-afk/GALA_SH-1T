@@ -73,6 +73,7 @@ public:
     juce::MidiMessageCollector uiMidi;          /* the editor's bender and mod lever */
     std::atomic<float> uiScale{0.85f};
     std::atomic<bool> mpeOn{false};              /* MPE: each note its own bend, pressure and slide (saved with the project) */
+    int mpeHeld[17] = {}, mpeRpn[17][2] = {};   /* (MPE detection) */
     std::atomic<bool> uiScaleSet{false};
     std::atomic<int> selectedTones{1};          /* the panel's SELECT buttons (a bit a tone) */
     std::atomic<int> fxSelect{0};               /* SELECT CONTROL: which block's knobs the panel shows */
