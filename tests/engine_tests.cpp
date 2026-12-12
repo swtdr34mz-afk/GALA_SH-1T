@@ -468,5 +468,50 @@ int main()
 #undef ESET
 #undef NON
 #undef FACTI
+    /* LOW SPLIT: the point C3 by default; under it one bass voice (last key wins), over it the poly voices */
+    {
+        Engine e;
+        Patch p;
+        patchInit(p);
+        CHECK(p.com[C_SPLIT_PT] == 60 && p.com[C_SPLIT] == 0, "low split: default point %d (C3 = 60), on %d", p.com[C_SPLIT_PT], p.com[C_SPLIT]);
+        p.com[C_SPLIT] = 1;
+        e.prepare(48000.0);
+        e.setPatch(p);
+        e.noteOn(40, 1.0f);
+        e.noteOn(43, 1.0f);
+        e.noteOn(72, 1.0f);
+        e.noteOn(76, 1.0f);
+        Stats s = run(e, 4800, 100);
+        CHECK(e.voicesSounding() == 3, "low split: 2 keys under the split, 2 over: %d voices (want the bass + 2)", e.voicesSounding());
+        e.noteOff(43);
+        run(e, 4800, 100);
+        CHECK(e.voicesSounding() == 3, "low split: the bass back to the key still held");
+        e.noteOff(40);
+        e.noteOff(72);
+        e.noteOff(76);
+        run(e, 96000, 100);
+        CHECK(s.finite && s.rms > 0.003f && e.voicesSounding() == 0, "low split: rms %.4f, %d voices left", s.rms, e.voicesSounding());
+    }
+    /* PUMP: the sound ducks on the beat and comes back */
+    {
+        Engine e, f;
+        Patch p;
+        patchInit(p);
+        p.com[C_TEMPO] = 120;
+        e.prepare(48000.0);
+        f.prepare(48000.0);
+        e.setPatch(p);
+        p.com[C_PUMP] = 1;
+        p.com[C_PUMP_DEPTH] = 127;
+        f.setPatch(p);
+        e.host(false, 0.0, 120.0, false);
+        f.host(false, 0.0, 120.0, false);
+        e.noteOn(60, 1.0f);
+        f.noteOn(60, 1.0f);
+        run(e, 2400, 100);
+        run(f, 2400, 100);
+        Stats a = run(e, 2400, 100), b = run(f, 2400, 100);    /* (early in the beat: ducked) */
+        CHECK(b.finite && b.rms < a.rms * 0.6f, "pump: %.4f ducked against %.4f", b.rms, a.rms);
+    }
     return fails ? 1 : 0;
 }

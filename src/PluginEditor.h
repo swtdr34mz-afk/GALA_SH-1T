@@ -10,7 +10,7 @@
  *   below      the MOD LFO, PERFORM (MONO, LEGATO, PORTAMENTO, KEY HOLD, bend, tempo, octave, transpose),
  *              the TRANCE GATE (its steps drawn with the mouse, a pattern menu), the ARPEGGIO (an 8 x 8 grid: A1 .. H8),
  *              the PHRASE RECORDER
- *   bottom     the bender and the mod lever, a keyboard, the patch level and the volume */
+ *   bottom     the bender and the mod lever, the patch level and the volume (no keyboard: play from a controller) */
 #pragma once
 #include "TipsText.h"
 #include "ManualText.h"
@@ -21,7 +21,7 @@
 class GalaPanel : public juce::Component, private juce::Timer
 {
 public:
-    static constexpr int W = 1700, H = 1010;
+    static constexpr int W = 1700, H = 914;
     explicit GalaPanel(GalaProcessor &);
     ~GalaPanel() override;
     void paint(juce::Graphics &) override;

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (GALA SH-1T) */
 #include "PluginEditor.h"
+#include "ui/DotFont.h"
 #include "SwtdPresets.h"
 #include "PanelDialog.h"
 #include "PatchFolderIO.h"
@@ -465,14 +466,87 @@ public:
         /* (years old: a corner gone a little dim) */
         g.setGradientFill(juce::ColourGradient(juce::Colour(0x70000000), s.getRight(), s.getBottom(), juce::Colour(0x00000000), s.getRight() - 120.0f, s.getBottom() - 30.0f, true));
         g.fillRoundedRectangle(s, 3.0f);
-        g.setColour(col::lcd);
-        g.setFont(font(Face::mono, 30.0f));
-        g.drawText(l1a, s.withWidth(70.0f).withHeight(s.getHeight() * 0.55f), juce::Justification::centred, false);
-        g.setFont(font(Face::mono, 25.0f));
-        g.drawFittedText(l1b, s.withTrimmedLeft(76.0f).withHeight(s.getHeight() * 0.55f).toNearestInt(), juce::Justification::centredLeft, 1, 0.7f);
-        g.setColour(col::lcd.withAlpha(0.75f));
-        g.setFont(font(Face::mono, 17.0f));
-        g.drawFittedText(l2, s.withTrimmedTop(s.getHeight() * 0.56f).reduced(6.0f, 0.0f).toNearestInt(), juce::Justification::centredLeft, 1, 0.7f);
+        /* a character LCD: every letter from 5x7 dots in its cell, the dark cells faintly there */
+        const float p1 = 2.55f, p2 = 1.95f, x0 = s.getX() + 9.0f;
+        dots(g, l1a + " " + l1b, x0, s.getY() + 9.0f, p1, (int)((s.getWidth() - 16.0f) / (6.0f * p1)), col::glow);
+        dots(g, l2, x0, s.getY() + s.getHeight() - 9.0f - 7.0f * p2, p2, (int)((s.getWidth() - 16.0f) / (6.0f * p2)), col::glow.withMultipliedBrightness(0.85f));
+        glass(g, s);
+    }
+    /* N character cells from (x, y), dot pitch P: lit dots glow, the others faint */
+    static void dots(juce::Graphics &g, const juce::String &text, float x, float y, float P, int n, juce::Colour c)
+    {
+        using namespace juce;
+        auto t = text.toUpperCase();
+        const float d = P * 0.74f;
+        for (int pass = 0; pass < 3; pass++)
+            for (int i = 0; i < n; i++) {
+                const uint8_t *gl = i < t.length() ? dotfont::glyph((char)t[i]) : nullptr;
+                if (gl == nullptr && i < t.length() && t[i] != ' ')
+                    gl = dotfont::glyph('?');
+                float cx = x + (float)i * 6.0f * P;
+                for (int row = 0; row < 7; row++)
+                    for (int col = 0; col < 5; col++) {
+                        bool on = gl != nullptr && (gl[row] >> (4 - col) & 1);
+                        float px = cx + (float)col * P, py = y + (float)row * P;
+                        if (pass == 0 && !on) {          /* the dark cells */
+                            g.setColour(c.withAlpha(0.06f));
+                            g.fillRect(px, py, d, d);
+                        } else if (pass == 1 && on) {    /* the glow round each lit dot */
+                            g.setColour(c.withAlpha(0.16f));
+                            g.fillEllipse(px - P * 0.55f, py - P * 0.55f, d + P * 1.1f, d + P * 1.1f);
+                        } else if (pass == 2 && on) {    /* the dot, its middle near white */
+                            g.setColour(c);
+                            g.fillRect(px, py, d, d);
+                            g.setColour(Colours::white.withAlpha(0.35f));
+                            g.fillRect(px + d * 0.25f, py + d * 0.25f, d * 0.5f, d * 0.5f);
+                        }
+                    }
+            }
+    }
+    /* behind smoked glass: the room far out of focus (a soft cool glow, no edges), the lamp's wide soft band, the
+       bezel's shadow at the bottom, a little dust near the edges (F1VE's display) */
+    static void glass(juce::Graphics &g, juce::Rectangle<float> r)
+    {
+        using namespace juce;
+        Graphics::ScopedSaveState ss(g);
+        Path clip;
+        clip.addRoundedRectangle(r, 3.0f);
+        g.reduceClipRegion(clip);
+        const float w = r.getWidth(), h = r.getHeight();
+        {
+            float cx = r.getX() + w * 0.74f, cy = r.getY() + h * 0.05f;
+            ColourGradient win(Colour(0xffe6efff).withAlpha(0.10f), cx, cy, Colour(0xffe6efff).withAlpha(0.0f), cx + w * 0.30f, cy, true);
+            win.addColour(0.45, Colour(0xffe6efff).withAlpha(0.05f));
+            g.setGradientFill(win);
+            g.fillEllipse(Rectangle<float>(w * 0.62f, h * 0.9f).withCentre({cx, cy}));
+        }
+        {
+            Graphics::ScopedSaveState s2(g);
+            g.addTransform(AffineTransform::shear(-0.55f, 0.0f).translated(h * 0.55f * 0.5f + r.getY() * 0.55f, 0.0f));
+            float bx = r.getX() + w * 0.30f, bw = w * 0.30f;
+            ColourGradient bg(Colours::white.withAlpha(0.0f), bx - bw * 0.5f, 0.0f, Colours::white.withAlpha(0.0f), bx + bw * 0.5f, 0.0f, false);
+            bg.addColour(0.30, Colours::white.withAlpha(0.025f));
+            bg.addColour(0.50, Colours::white.withAlpha(0.06f));
+            bg.addColour(0.70, Colours::white.withAlpha(0.025f));
+            g.setGradientFill(bg);
+            g.fillRect(Rectangle<float>(bx - bw * 0.5f, r.getY(), bw, h));
+        }
+        g.setGradientFill(ColourGradient(Colours::white.withAlpha(0.06f), 0.0f, r.getY(), Colours::transparentWhite, 0.0f, r.getY() + h * 0.5f, false));
+        g.fillRect(r);
+        g.setColour(Colours::white.withAlpha(0.16f));
+        g.drawHorizontalLine((int)r.getY() + 1, r.getX() + 2.0f, r.getRight() - 2.0f);
+        g.setGradientFill(ColourGradient(Colours::black.withAlpha(0.35f), 0.0f, r.getBottom(), Colours::transparentBlack, 0.0f, r.getBottom() - 4.0f, false));
+        g.fillRect(r.withTop(r.getBottom() - 4.0f));
+        Random rnd(4711);
+        for (int i = 0; i < 26; i++) {
+            float x = r.getX() + rnd.nextFloat() * w, y = r.getY() + rnd.nextFloat() * h;
+            float edge = jmin(jmin(x - r.getX(), r.getRight() - x), jmin(y - r.getY(), r.getBottom() - y));
+            if (edge > 18.0f && rnd.nextFloat() < 0.7f)
+                continue;
+            float d = rnd.nextFloat() < 0.9f ? 0.6f + rnd.nextFloat() * 0.6f : 1.3f + rnd.nextFloat() * 0.8f;
+            g.setColour(Colours::white.withAlpha(0.10f + rnd.nextFloat() * 0.14f));
+            g.fillEllipse(x, y, d, d * (0.7f + rnd.nextFloat() * 0.5f));
+        }
     }
     void poll() override
     {
@@ -1027,10 +1101,10 @@ void Panel::build()
             return Colours::transparentBlack;
         }, toggle(cm), "CIRCUIT MOD");
         b->param = P_(cm);
-        L("CIRCUIT MOD", 430, 44, 100, 12.0f, col::orange);
-        K(520, 86, 40, Bind::C(C_CMOD_AGE), "AGE", col::orange);
-        K(576, 86, 40, Bind::C(C_CMOD_DRIFT), "DRIFT", col::orange);
-        K(632, 86, 40, Bind::C(C_CMOD_NOISE), "NOISE", col::orange);
+        L("CIRCUIT MOD", 430, 44, 100, 12.0f, col::legend);
+        K(520, 86, 40, Bind::C(C_CMOD_AGE), "AGE");
+        K(576, 86, 40, Bind::C(C_CMOD_DRIFT), "DRIFT");
+        K(632, 86, 40, Bind::C(C_CMOD_NOISE), "NOISE");
     }
     {
         auto *lcd = add<Lcd>(*this);
@@ -1412,7 +1486,7 @@ void Panel::build()
         Gk gk[7] = {{"RATE", C_GATE_RATE}, {"LENGTH", C_GATE_LEN}, {"SWING", C_GATE_SWING}, {"ATTACK", C_GATE_ATT},
                     {"RELEASE", C_GATE_REL}, {"DEPTH", C_GATE_DEPTH}, {"FILTER", C_GATE_FILTER}};
         for (int i = 0; i < 7; i++)
-            K(690 + i * 86.0f, 740, 38, Bind::C(gk[i].p), gk[i].n, col::cyan);
+            K(690 + i * 86.0f, 740, 38, Bind::C(gk[i].p), gk[i].n);
     }
 
     /* ============================================================ ARPEGGIO */
@@ -1495,18 +1569,37 @@ void Panel::build()
         L("CLICK", 1612, 729, 30, 9.5f, col::dim);
     }
 
-    /* ============================================================ the bottom: levers, keys, output */
+    /* ============================================================ the bottom: levers, output (no keys: play from a
+       controller or the DAW) */
     {
-        L("BENDER", 109, 790, 100, 11.0f, col::dim);
-        add<Lever>(*this, true)->setBounds(42, 808, 134, 50);
-        L("MODULATION", 109, 870, 100, 11.0f, col::dim);
-        add<Lever>(*this, false)->setBounds(42, 888, 134, 50);
-        auto *k = add<Keys>(proc.keyboardState);
-        k->setBounds(196, 790, 1248, 190);
-        k->setKeyWidth(1248.0f / 36.0f);
-        S(1454, 784, 1666, 980, "OUTPUT", Colour(0xffd9d9d9));
-        K(1504, 860, 54, Bind::C(C_PATCH_LEVEL), "PATCH LEVEL");
-        K(1610, 860, 68, Bind::G("volume"), "VOLUME");
+        const float Q0 = 784, Q1 = 868;
+        S(34, Q0, 334, Q1, "CONTROLLER", col::frame);
+        add<Lever>(*this, true)->setBounds(54, (int)Q0 + 24, 120, 34);
+        L("BENDER", 114, Q0 + 66, 120, 11.0f, col::dim);
+        add<Lever>(*this, false)->setBounds(194, (int)Q0 + 24, 120, 34);
+        L("MODULATION", 254, Q0 + 66, 140, 11.0f, col::dim);
+        /* LOW SPLIT: a bass voice under the split point (C3 by default), the same sound */
+        S(344, Q0, 704, Q1, "LOW SPLIT", col::frame);
+        L("ON", 405, Q0 + 66, 60, 10.0f);
+        B(380, Q0 + 32, 50, 26, litIf(Bind::C(C_SPLIT), col::glow), toggle(Bind::C(C_SPLIT)))->param = P_(Bind::C(C_SPLIT));
+        auto *pt = add<TextBox>([this] {
+            static const char *const nm[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+            int n = ival(*this, Bind::C(C_SPLIT_PT));
+            return juce::String(nm[n % 12]) + juce::String(n / 12 - 2);
+        });
+        pt->setBounds(462, (int)Q0 + 34, 50, 22);
+        K(570, Q0 + 52, 40, Bind::C(C_SPLIT_PT), "POINT");
+        K(648, Q0 + 52, 40, Bind::C(C_SPLIT_OCT), "OCTAVE");
+        /* PUMP: the sound ducks in time, the trance pump without a kick */
+        S(714, Q0, 1074, Q1, "PUMP", col::frame);
+        L("ON", 775, Q0 + 66, 60, 10.0f);
+        B(750, Q0 + 32, 50, 26, litIf(Bind::C(C_PUMP), col::glow), toggle(Bind::C(C_PUMP)))->param = P_(Bind::C(C_PUMP));
+        K(860, Q0 + 52, 40, Bind::C(C_PUMP_DEPTH), "DEPTH");
+        K(940, Q0 + 52, 40, Bind::C(C_PUMP_RATE), "RATE");
+        K(1020, Q0 + 52, 40, Bind::C(C_PUMP_SHAPE), "SHAPE");
+        S(1084, Q0, 1444, Q1, "OUTPUT", col::frame);
+        K(1260, Q0 + 52, 44, Bind::C(C_PATCH_LEVEL), "PATCH LEVEL");
+        K(1380, Q0 + 52, 48, Bind::G("volume"), "VOLUME");
     }
 }
 
@@ -1533,7 +1626,7 @@ void Panel::paint(juce::Graphics &g)
                 bg.setFont(lf);
                 bg.setColour(col::legend.withAlpha(0.92f));
                 bg.drawText("SCH", juce::Rectangle<float>(46, 30, w1 + 4.0f, 64), juce::Justification::centredLeft, false);
-                bg.setColour(col::amber);
+                bg.setColour(col::glow);
                 bg.drawText("1T", juce::Rectangle<float>(46 + w1 + 2.0f, 30, 120, 64), juce::Justification::centredLeft, false);
             }
             bg.setColour(col::dim);
@@ -1564,7 +1657,7 @@ void Panel::paint(juce::Graphics &g)
             for (auto p : {juce::Point<float>(30, 30), juce::Point<float>(W - 30.0f, 30), juce::Point<float>(30, H - 30.0f),
                            juce::Point<float>(W - 30.0f, H - 30.0f), juce::Point<float>(W * 0.5f, 26), juce::Point<float>(W * 0.5f, H - 26.0f)})
                 drawScrew(bg, p, 7.5f, seed++);
-            drawTag(bg, juce::Rectangle<float>(1470, 922, 180, 44));
+            drawTag(bg, juce::Rectangle<float>(1474, (float)H - 92.0f, 180, 44));
         }
         {
             /* the surface you would feel: the body's lacquer, the panel's stippled paint (over the print too) */
@@ -1579,8 +1672,7 @@ void Panel::paint(juce::Graphics &g)
             juce::Path ring(body);
             ring.setUsingNonZeroWinding(false);
             ring.addPath(panel);
-            drawSurface(tg, ring, 1, sc, 0.3f);
-            drawSurface(tg, panel, 0, sc, 0.24f);
+            drawSurface(tg, ring, 1, sc, 0.05f);   /* (smooth plastic, as on the original: no grain on the panel) */
         }
         dust = juce::Image(juce::Image::ARGB, w, h, true);
         {
@@ -1617,7 +1709,9 @@ GalaEditor::GalaEditor(GalaProcessor &p) : AudioProcessorEditor(&p), proc(p), pa
     setResizable(true, true);
     setResizeLimits((int)(W * 0.45), (int)(H * 0.45), (int)(W * juce::jmax(0.5, fit)), (int)(H * juce::jmax(0.5, fit)));
     getConstrainer()->setFixedAspectRatio(W / H);
-    double s = keptSet ? keptScale : winsize::last("GALA_SH-1T", juce::jmin(fit, 1.0));
+    /* the very first time: at most 100 % and at most about 70 % of the screen (FL Studio puts its own frame round it) */
+    const double first = juce::jmin(1.0, 0.7 * area.getWidth() / W, 0.7 * area.getHeight() / H);
+    double s = keptSet ? keptScale : winsize::last("GALA_SH-1T", juce::jmax(0.45, first));
     s = juce::jlimit(0.45, fit, s);
     sized = true;
     setSize((int)std::lround(W * s), (int)std::lround(H * s));

@@ -160,6 +160,15 @@ private:
     float vcmAmt = -1.0f;
     FxChain fx;
     int nVoices = 32;
+    /* LOW SPLIT: its one bass voice (the last slot, never one of the poly voices) and the keys held under the split */
+    static constexpr int BASS = MAXV - 1;
+    int8_t bassKeys[NKEYS];
+    int nBass = 0;
+    void bassDown(int note, float vel);
+    void bassUp(int note);
+    bool underSplit(int note) const { return pat.com[C_SPLIT] && note < pat.com[C_SPLIT_PT]; }
+    /* PUMP: its phase and its smoothed gain */
+    float pumpG = 1.0f;
     float sr = 44100.0f;
     const float *tab = nullptr;
     uint32_t ageN = 0, noiseSeed = 0x2545F491u;

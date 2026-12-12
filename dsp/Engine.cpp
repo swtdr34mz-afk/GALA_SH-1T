@@ -190,7 +190,7 @@ int Engine::gateLength() const { return pat.com[C_GATE_PAT] < NGATEPAT ? patLen 
 
 void Engine::setVoices(int n)
 {
-    n = n < 1 ? 1 : n > MAXV ? MAXV : n;
+    n = n < 1 ? 1 : n > MAXV - 1 ? MAXV - 1 : n;     /* (the last slot is LOW SPLIT's bass) */
     if (n == nVoices)
         return;
     for (int i = n; i < MAXV; i++)
@@ -278,8 +278,54 @@ void Engine::noteOff(int note)
     keyUp(note);
 }
 
+/* LOW SPLIT: under the split point one bass voice with the same sound, last key wins, back to the one still held */
+void Engine::bassDown(int note, float vel)
+{
+    for (int i = 0; i < nBass; i++)
+        if (bassKeys[i] == note) {
+            std::memmove(bassKeys + i, bassKeys + i + 1, (size_t)(nBass - i - 1));
+            nBass--;
+            break;
+        }
+    if (nBass < NKEYS)
+        bassKeys[nBass++] = (int8_t)note;
+    int n = note + 12 * pat.com[C_SPLIT_OCT];
+    n = n < 0 ? 0 : n > 127 ? 127 : n;
+    startVoice(V[BASS], note, n, vel, true);
+}
+
+void Engine::bassUp(int note)
+{
+    for (int i = 0; i < nBass; i++)
+        if (bassKeys[i] == note) {
+            std::memmove(bassKeys + i, bassKeys + i + 1, (size_t)(nBass - i - 1));
+            nBass--;
+            break;
+        }
+    Voice &v = V[BASS];
+    if (v.key != note)
+        return;
+    if (nBass > 0) {
+        int back = bassKeys[nBass - 1], n = back + 12 * pat.com[C_SPLIT_OCT];
+        v.key = back;
+        v.note = n < 0 ? 0 : n > 127 ? 127 : n;
+        v.target = (float)v.note;
+        if (!pat.com[C_PORTA])
+            v.pitch = v.target;
+        return;
+    }
+    if (susOn)
+        v.sus = true;
+    else
+        releaseVoice(v);
+}
+
 void Engine::keyDown(int note, float vel)
 {
+    if (underSplit(note)) {
+        bassDown(note, vel);
+        return;
+    }
     /* free running (the host stopped): the clock starts again with a key into silence, so the gate and the
      * arpeggio begin on their first step */
     if (!hostPlaying && nKeys == 0 && (!holdOn || latchFresh) && voicesSounding() == 0) {
@@ -323,6 +369,10 @@ void Engine::keyDown(int note, float vel)
 
 void Engine::keyUp(int note)
 {
+    if (underSplit(note) || V[BASS].key == note || [&] { for (int i = 0; i < nBass; i++) if (bassKeys[i] == note) return true; return false; }()) {
+        bassUp(note);
+        return;
+    }
     for (int i = 0; i < nKeys; i++)
         if (keys[i] == note) {
             std::memmove(keys + i, keys + i + 1, (size_t)(nKeys - i - 1));
@@ -441,7 +491,7 @@ void Engine::allOff()
 {
     for (auto &k : keyCount)
         k = 0;
-    nKeys = nLatched = 0;
+    nKeys = nLatched = nBass = 0;
     latchFresh = true;
     for (int i = 0; i < nArpPlaying; i++)
         stopNote(arpPlaying[i]);
@@ -665,7 +715,7 @@ int Engine::voicesSounding() const
     int n = 0;
     for (int i = 0; i < nVoices; i++)
         n += V[i].note >= 0;
-    return n;
+    return n + (V[BASS].note >= 0);              /* (and LOW SPLIT's bass) */
 }
 
 /* ------------------------------------------------------------------ the ARPEGGIO --- */
@@ -1605,6 +1655,8 @@ void Engine::chunk()
         if (v.note >= 0 || v.pendNote >= 0)
             voiceChunk(v, L, R);
     }
+    if (V[BASS].note >= 0)                        /* LOW SPLIT's bass */
+        voiceChunk(V[BASS], L, R);
     /* the DC away, the effects, the patch's level, the volume (expression, the D BEAM's VOLUME) */
     for (int i = 0; i < CH; i++) {
         float xl = L[i], xr = R[i];
@@ -1642,6 +1694,16 @@ void Engine::chunk()
     fx.process(L, R, CH);
     float pl = pat.com[C_PATCH_LEVEL] / 100.0f;
     float lvl = pl * pl * exV;
+    if (pat.com[C_PUMP]) {   /* PUMP: down on every beat of its rate, back up along SHAPE's curve */
+        double beats = PUMPRATE_BEATS[pat.com[C_PUMP_RATE] % NPUMPRATE];
+        double ph = std::fmod(pos, beats) / beats;
+        float shape = 0.6f + 3.4f * (float)pat.com[C_PUMP_SHAPE] / 127.0f;        /* (a fast or a slow way back) */
+        float rise = 1.0f - std::pow(1.0f - (float)ph, shape);
+        float g = 1.0f - (float)pat.com[C_PUMP_DEPTH] / 127.0f * (1.0f - rise);
+        pumpG += (g - pumpG) * (1.0f - std::exp(-dt / 0.002f));
+        lvl *= pumpG;
+    } else
+        pumpG = 1.0f;
     if (pat.com[C_DB_MODE] == DB_VOLUME && dbOn)
         lvl *= dbS;
     float l0 = levelS;
