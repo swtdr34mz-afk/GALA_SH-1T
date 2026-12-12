@@ -104,4 +104,13 @@ static const swtd::TipText kTips[] = {
     { "OUTPUT PATCH LEVEL", u8"Patch loudness." },
     { "PATCH LEVEL", u8"Patch loudness." },
     { "OUTPUT VOLUME", u8"Master loudness." },
+    { "BENDER", u8"Bends the pitch." },
+    { "MODULATION", u8"Moves the MOD LFO." },
+    { "LOW SPLIT", u8"A bass under your chords: below the split one voice plays, same sound." },
+    { "LOW SPLIT POINT", u8"The split key. C3 to start with." },
+    { "LOW SPLIT OCTAVE", u8"The bass an octave or two lower (or one up)." },
+    { "PUMP", u8"The trance pump without a kick: the sound ducks in time." },
+    { "PUMP DEPTH", u8"How far it ducks." },
+    { "PUMP RATE", u8"Every 1/2, 1/4 or 1/8." },
+    { "PUMP SHAPE", u8"How fast it comes back." },
 };

@@ -1709,7 +1709,9 @@ GalaEditor::GalaEditor(GalaProcessor &p) : AudioProcessorEditor(&p), proc(p), pa
     setResizable(true, true);
     setResizeLimits((int)(W * 0.45), (int)(H * 0.45), (int)(W * juce::jmax(0.5, fit)), (int)(H * juce::jmax(0.5, fit)));
     getConstrainer()->setFixedAspectRatio(W / H);
-    double s = keptSet ? keptScale : winsize::last("GALA_SH-1T", juce::jmin(fit, 1.0));
+    /* the very first time: at most 100 % and at most about 70 % of the screen (FL Studio puts its own frame round it) */
+    const double first = juce::jmin(1.0, 0.7 * area.getWidth() / W, 0.7 * area.getHeight() / H);
+    double s = keptSet ? keptScale : winsize::last("GALA_SH-1T", juce::jmax(0.45, first));
     s = juce::jlimit(0.45, fit, s);
     sized = true;
     setSize((int)std::lround(W * s), (int)std::lround(H * s));
