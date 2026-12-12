@@ -1,5 +1,14 @@
 # HANDOFF - SCH1T
 
+## Facelift (12.12.2026, Branch `facelift`, PR mit Label hold)
+- Entschieden: Leuchtfarbe Cyan wie F1VE (alles, was leuchtet), Klaviatur raus (H 1010 -> 900, unten CONTROLLER +
+  OUTPUT), Sektionsrahmen dezent grau wie das Original.
+- Schritt 1 fertig: Palette (Look.h col::glow), schwarzes Gehaeuse, matter Pulverlack mit Lampenschein links, Tasten
+  mit Licht von innen (Look.cpp drawButton nach F1VE), Display hinter Rauchglas (Lcd::glass), alte Schlieren raus.
+  Bild: docs/facelift-step1.png. Render: cmake -DGALA_SNAPSHOT=ON, GALA_NOCLICK=1 GalaShot out.png 1
+- Naechste Schritte (nach Toms Feedback): Regler/Fader nach GAIA-Fotos mit eigener Abnutzung je Regler, Logo als
+  abgenutzter Aufkleber, Layout luftiger (Spalten fluchten), danach Section-Zoom-Bilder pruefen; dann FIKH-ST.
+
 ## MPC-Version (9.12.2026)
 - mpc/ wie bei DR34MLESS/ARIA: Wrapper `mpc/plugin/src/Sch1tMpc.cpp` (Parameter-IDs wie im VST3: t1_..., Werte im
   GAIA-Bereich als intParam/choiceParam), Seiten `mpc/skin/render_skin.cpp` (nur Look.cpp + Params/Presets, nur neu
