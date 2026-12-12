@@ -14,6 +14,8 @@ const char *const LFOSYNC_NAME[NLFOSYNC] = {"16",   "12",  "8",   "4",   "2",   
 /* (the values are note lengths: 1 a whole note, four beats) */
 const float LFOSYNC_BEATS[NLFOSYNC] = {64, 48, 32, 16, 8, 4, 3, 8.0f / 3.0f, 2, 1.5f, 4.0f / 3.0f, 1, 0.75f,
                                        4.0f / 6.0f, 0.5f, 0.375f, 1.0f / 3.0f, 0.25f, 1.0f / 6.0f, 0.125f};
+const char *const PUMPRATE_NAME[NPUMPRATE] = {"1/2", "1/4", "1/8"};
+const float PUMPRATE_BEATS[NPUMPRATE] = {2.0f, 1.0f, 0.5f};
 const char *const GATERATE_NAME[NGATERATE] = {"1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32"};
 const float GATERATE_BEATS[NGATERATE] = {1.0f, 0.5f, 1.0f / 3.0f, 0.25f, 1.0f / 6.0f, 0.125f};
 
@@ -182,6 +184,13 @@ const ParamDef COMMON[NCOMMON] = {
     N("cmod_age", "Circuit Mod Age", 0, 127, 70),
     N("cmod_drift", "Circuit Mod Drift", 0, 127, 50),
     N("cmod_noise", "Circuit Mod Noise", 0, 127, 30),
+    B("split", "Low Split", 0),
+    N("split_point", "Low Split Point", 24, 96, 60),
+    S("split_oct", "Low Split Octave", -2, 1, 0),
+    B("pump", "Pump", 0),
+    N("pump_depth", "Pump Depth", 0, 127, 80),
+    C("pump_rate", "Pump Rate", NPUMPRATE, PR_4, PUMPRATE_NAME),
+    N("pump_shape", "Pump Shape", 0, 127, 64),
 };
 
 const ParamDef &patchDef(int idx) { return idx < 3 * NTONE ? TONE[idx % NTONE] : COMMON[idx - 3 * NTONE]; }

@@ -21,7 +21,7 @@
 class GalaPanel : public juce::Component, private juce::Timer
 {
 public:
-    static constexpr int W = 1700, H = 900;
+    static constexpr int W = 1700, H = 914;
     explicit GalaPanel(GalaProcessor &);
     ~GalaPanel() override;
     void paint(juce::Graphics &) override;

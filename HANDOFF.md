@@ -10,6 +10,9 @@
   Sektionen innen dunkles Blaugrau. Offen: Original hat farbige Rahmen (LFO blau, OSC orange) und weisses Gehaeuse.
 - 12.12. Mittag: Hauptflaeche tief schwarz, Module grau-blau; Display als Punktmatrix-LCD (src/ui/DotFont.h, aus
   tools/dotfont.py erzeugt); Tasten eckig (Radius 1.8, Fase). Gehaeuse/Rahmen-Farbe weiter offen.
+- 12.12. Mittag: untere Reihe CONTROLLER (Bender/Mod links) | LOW SPLIT (C_SPLIT/_PT/_OCT, Bass auf V[BASS]=MAXV-1)
+  | PUMP (C_PUMP/_DEPTH/_RATE/_SHAPE im Ausgang) | OUTPUT; H = 914. Tests in tests/engine_tests.cpp.
+  Offen: Manual-/Tooltip-Zeilen fuer LOW SPLIT und PUMP.
 - Naechste Schritte (nach Toms Feedback): Regler/Fader nach GAIA-Fotos mit eigener Abnutzung je Regler, Logo als
   abgenutzter Aufkleber, Layout luftiger (Spalten fluchten), danach Section-Zoom-Bilder pruefen; dann FIKH-ST.
 

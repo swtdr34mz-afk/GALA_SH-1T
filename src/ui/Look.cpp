@@ -551,16 +551,6 @@ void drawAgingUnder(juce::Graphics &g, juce::Rectangle<float> r, const std::vect
             g.fillEllipse(Rectangle<float>(side < 2 ? w : 4.0f, side < 2 ? 4.0f : w).withCentre(c));
         }
     }
-    /* polished by hands round the knobs played most: a faint sheen on the paint */
-    for (auto &w : worn) {
-        if (w.getWidth() < 70.0f)
-            continue;                                       /* (knobs only: a fader's legend is narrow) */
-        auto c = Point<float>(w.getCentreX(), w.getBottom() + 32.0f);
-        ColourGradient cg(Colours::white.withAlpha(0.0f), c.x, c.y, Colours::white.withAlpha(0.0f), c.x + 54.0f, c.y, true);
-        cg.addColour(0.6, Colours::white.withAlpha(0.07f));
-        g.setGradientFill(cg);
-        g.fillEllipse(Rectangle<float>(108.0f, 100.0f).withCentre(c));
-    }
     /* the print rubbed where fingers went */
     for (auto &w : worn) {
         for (int i = 0; i < 2; i++) {

@@ -23,6 +23,7 @@ enum ModFx { MF_OFF, MF_FLANGER, MF_PHASER, MF_PITCH };
 enum DelayType { DL_OFF, DL_DELAY, DL_PANNING };
 enum ReverbType { RT_ROOM, RT_PLATE, RT_HALL };
 enum DBeamMode { DB_OFF, DB_PITCH, DB_VOLUME, DB_ASSIGN };
+enum PumpRate { PR_2, PR_4, PR_8, NPUMPRATE };
 enum GateRate { GR_4, GR_8, GR_8T, GR_16, GR_16T, GR_32, NGATERATE };
 
 constexpr int NLFOSYNC = 20;                       /* the LFOs' TEMPO SYNC values (manual p. 47) */
@@ -68,6 +69,10 @@ enum CommonParam {
     C_DB_MODE, C_DB_ASSIGN, C_DB_POL, C_DB_TONES,
     /* CIRCUIT MOD: the voices as an old machine's (each its own tolerances, drift, tired highs, hiss and hum) */
     C_CMOD, C_CMOD_AGE, C_CMOD_DRIFT, C_CMOD_NOISE,
+    /* LOW SPLIT: one bass voice with the same sound under the split point (C3 by default) */
+    C_SPLIT, C_SPLIT_PT, C_SPLIT_OCT,
+    /* PUMP: the sound ducks in time, as under a sidechained kick */
+    C_PUMP, C_PUMP_DEPTH, C_PUMP_RATE, C_PUMP_SHAPE,
     NCOMMON
 };
 
@@ -102,6 +107,8 @@ extern const char *const WAVE_NAME[NWAVE];
 extern const char *const FMODE_NAME[NFMODE];
 extern const char *const LSHAPE_NAME[NLSHAPE];
 extern const char *const LFOSYNC_NAME[NLFOSYNC];
+extern const char *const PUMPRATE_NAME[NPUMPRATE];
+extern const float PUMPRATE_BEATS[NPUMPRATE];
 extern const float LFOSYNC_BEATS[NLFOSYNC];
 extern const char *const GATERATE_NAME[NGATERATE];
 extern const float GATERATE_BEATS[NGATERATE];

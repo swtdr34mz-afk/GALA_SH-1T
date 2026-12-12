@@ -1573,11 +1573,30 @@ void Panel::build()
        controller or the DAW) */
     {
         const float Q0 = 784, Q1 = 868;
-        S(34, Q0, 1074, Q1, "CONTROLLER", col::frame);
-        L("BENDER", 300, Q0 + 12, 120, 11.0f, col::dim);
-        add<Lever>(*this, true)->setBounds(190, (int)Q0 + 28, 220, 44);
-        L("MODULATION", 780, Q0 + 12, 140, 11.0f, col::dim);
-        add<Lever>(*this, false)->setBounds(670, (int)Q0 + 28, 220, 44);
+        S(34, Q0, 334, Q1, "CONTROLLER", col::frame);
+        add<Lever>(*this, true)->setBounds(54, (int)Q0 + 24, 120, 34);
+        L("BENDER", 114, Q0 + 66, 120, 11.0f, col::dim);
+        add<Lever>(*this, false)->setBounds(194, (int)Q0 + 24, 120, 34);
+        L("MODULATION", 254, Q0 + 66, 140, 11.0f, col::dim);
+        /* LOW SPLIT: a bass voice under the split point (C3 by default), the same sound */
+        S(344, Q0, 704, Q1, "LOW SPLIT", col::frame);
+        L("ON", 405, Q0 + 66, 60, 10.0f);
+        B(380, Q0 + 32, 50, 26, litIf(Bind::C(C_SPLIT), col::glow), toggle(Bind::C(C_SPLIT)))->param = P_(Bind::C(C_SPLIT));
+        auto *pt = add<TextBox>([this] {
+            static const char *const nm[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+            int n = ival(*this, Bind::C(C_SPLIT_PT));
+            return juce::String(nm[n % 12]) + juce::String(n / 12 - 2);
+        });
+        pt->setBounds(462, (int)Q0 + 34, 50, 22);
+        K(570, Q0 + 52, 40, Bind::C(C_SPLIT_PT), "POINT");
+        K(648, Q0 + 52, 40, Bind::C(C_SPLIT_OCT), "OCTAVE");
+        /* PUMP: the sound ducks in time, the trance pump without a kick */
+        S(714, Q0, 1074, Q1, "PUMP", col::frame);
+        L("ON", 775, Q0 + 66, 60, 10.0f);
+        B(750, Q0 + 32, 50, 26, litIf(Bind::C(C_PUMP), col::glow), toggle(Bind::C(C_PUMP)))->param = P_(Bind::C(C_PUMP));
+        K(860, Q0 + 52, 40, Bind::C(C_PUMP_DEPTH), "DEPTH");
+        K(940, Q0 + 52, 40, Bind::C(C_PUMP_RATE), "RATE");
+        K(1020, Q0 + 52, 40, Bind::C(C_PUMP_SHAPE), "SHAPE");
         S(1084, Q0, 1444, Q1, "OUTPUT", col::frame);
         K(1260, Q0 + 52, 44, Bind::C(C_PATCH_LEVEL), "PATCH LEVEL");
         K(1380, Q0 + 52, 48, Bind::G("volume"), "VOLUME");

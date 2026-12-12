@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- LOW SPLIT: one bass voice with the same sound under the split point (C3 by default), with its own octave
+- PUMP: the sound ducks in time like a sidechained kick, with depth, rate (1/2, 1/4, 1/8) and shape
 - Facelift, step 1: one light for everything that glows (cyan, lit from inside the keys), quiet grey frames, a deep black panel (smooth, no grain) with the lamp's soft sheen and dark blue-grey section insets, square-cut keys, the display as a dot-matrix character LCD, the display behind smoked glass; the keyboard is gone (play from a controller or the DAW), bender, mod lever and output sit in a slim bottom row [minor]
 
 ## 1.7.6
