@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (GALA SH-1T) */
 #include "PluginEditor.h"
+#include "ui/DotFont.h"
 #include "SwtdPresets.h"
 #include "PanelDialog.h"
 #include "PatchFolderIO.h"
@@ -465,15 +466,42 @@ public:
         /* (years old: a corner gone a little dim) */
         g.setGradientFill(juce::ColourGradient(juce::Colour(0x70000000), s.getRight(), s.getBottom(), juce::Colour(0x00000000), s.getRight() - 120.0f, s.getBottom() - 30.0f, true));
         g.fillRoundedRectangle(s, 3.0f);
-        g.setColour(col::lcd);
-        g.setFont(font(Face::mono, 30.0f));
-        g.drawText(l1a, s.withWidth(70.0f).withHeight(s.getHeight() * 0.55f), juce::Justification::centred, false);
-        g.setFont(font(Face::mono, 25.0f));
-        g.drawFittedText(l1b, s.withTrimmedLeft(76.0f).withHeight(s.getHeight() * 0.55f).toNearestInt(), juce::Justification::centredLeft, 1, 0.7f);
-        g.setColour(col::lcd.withAlpha(0.75f));
-        g.setFont(font(Face::mono, 17.0f));
-        g.drawFittedText(l2, s.withTrimmedTop(s.getHeight() * 0.56f).reduced(6.0f, 0.0f).toNearestInt(), juce::Justification::centredLeft, 1, 0.7f);
+        /* a character LCD: every letter from 5x7 dots in its cell, the dark cells faintly there */
+        const float p1 = 2.55f, p2 = 1.95f, x0 = s.getX() + 9.0f;
+        dots(g, l1a + " " + l1b, x0, s.getY() + 9.0f, p1, (int)((s.getWidth() - 16.0f) / (6.0f * p1)), col::glow);
+        dots(g, l2, x0, s.getY() + s.getHeight() - 9.0f - 7.0f * p2, p2, (int)((s.getWidth() - 16.0f) / (6.0f * p2)), col::glow.withMultipliedBrightness(0.85f));
         glass(g, s);
+    }
+    /* N character cells from (x, y), dot pitch P: lit dots glow, the others faint */
+    static void dots(juce::Graphics &g, const juce::String &text, float x, float y, float P, int n, juce::Colour c)
+    {
+        using namespace juce;
+        auto t = text.toUpperCase();
+        const float d = P * 0.74f;
+        for (int pass = 0; pass < 3; pass++)
+            for (int i = 0; i < n; i++) {
+                const uint8_t *gl = i < t.length() ? dotfont::glyph((char)t[i]) : nullptr;
+                if (gl == nullptr && i < t.length() && t[i] != ' ')
+                    gl = dotfont::glyph('?');
+                float cx = x + (float)i * 6.0f * P;
+                for (int row = 0; row < 7; row++)
+                    for (int col = 0; col < 5; col++) {
+                        bool on = gl != nullptr && (gl[row] >> (4 - col) & 1);
+                        float px = cx + (float)col * P, py = y + (float)row * P;
+                        if (pass == 0 && !on) {          /* the dark cells */
+                            g.setColour(c.withAlpha(0.06f));
+                            g.fillRect(px, py, d, d);
+                        } else if (pass == 1 && on) {    /* the glow round each lit dot */
+                            g.setColour(c.withAlpha(0.16f));
+                            g.fillEllipse(px - P * 0.55f, py - P * 0.55f, d + P * 1.1f, d + P * 1.1f);
+                        } else if (pass == 2 && on) {    /* the dot, its middle near white */
+                            g.setColour(c);
+                            g.fillRect(px, py, d, d);
+                            g.setColour(Colours::white.withAlpha(0.35f));
+                            g.fillRect(px + d * 0.25f, py + d * 0.25f, d * 0.5f, d * 0.5f);
+                        }
+                    }
+            }
     }
     /* behind smoked glass: the room far out of focus (a soft cool glow, no edges), the lamp's wide soft band, the
        bezel's shadow at the bottom, a little dust near the edges (F1VE's display) */

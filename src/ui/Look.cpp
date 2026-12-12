@@ -73,7 +73,7 @@ void drawBody(juce::Graphics &g, juce::Rectangle<float> r)
     /* the panel: matte black powder coat. The studio lamp stands to the left: its light is part of the paint, a wide
        soft brightening that runs out over the panel (no beam, no edge) */
     auto p = r.reduced(16.0f);
-    g.setGradientFill(ColourGradient(Colour(0xff1a1b1d), p.getX(), p.getY(), Colour(0xff0f1011), p.getX(), p.getBottom(), false));
+    g.setGradientFill(ColourGradient(Colour(0xff0e0f10), p.getX(), p.getY(), Colour(0xff070708), p.getX(), p.getBottom(), false));
     g.fillRoundedRectangle(p, 14.0f);
     {
         Graphics::ScopedSaveState ss(g);
@@ -82,9 +82,9 @@ void drawBody(juce::Graphics &g, juce::Rectangle<float> r)
         g.reduceClipRegion(clip);
         float cx = p.getX() + p.getWidth() * 0.10f, cy = p.getY() + p.getHeight() * 0.22f;
         /* satin plastic: the lamp shows as a soft, wide glow (stronger than on paint), no edges */
-        ColourGradient lamp(Colours::white.withAlpha(0.11f), cx, cy, Colours::white.withAlpha(0.0f), cx + p.getWidth() * 0.62f, cy, true);
-        lamp.addColour(0.25, Colours::white.withAlpha(0.06f));
-        lamp.addColour(0.60, Colours::white.withAlpha(0.015f));
+        ColourGradient lamp(Colours::white.withAlpha(0.075f), cx, cy, Colours::white.withAlpha(0.0f), cx + p.getWidth() * 0.62f, cy, true);
+        lamp.addColour(0.25, Colours::white.withAlpha(0.035f));
+        lamp.addColour(0.60, Colours::white.withAlpha(0.008f));
         g.setGradientFill(lamp);
         g.fillEllipse(Rectangle<float>(p.getWidth() * 1.24f, p.getHeight() * 1.5f).withCentre({cx, cy}));
         /* (the far side a touch deeper) */
@@ -291,7 +291,7 @@ void drawButton(juce::Graphics &g, juce::Rectangle<float> r0, juce::Colour lit, 
     auto r = r0.translated((rnd.nextFloat() - 0.5f) * 1.2f, (rnd.nextFloat() - 0.5f) * 1.0f);
     const bool on = !lit.isTransparent();
     const Colour cy = col::glow;
-    const float rad = jmin(4.5f, r.getHeight() * 0.22f);
+    const float rad = jmin(1.8f, r.getHeight() * 0.1f);   /* (square-cut caps, as on the original) */
     if (on) {   /* its light spilling onto the panel: runs out inside the key's own component, no clipped edge */
         auto c = r.getCentre();
         ColourGradient halo(cy.withAlpha(0.40f), c.x, c.y, cy.withAlpha(0.0f), c.x + r.getWidth() * 0.5f + 2.0f, c.y, true);
@@ -307,7 +307,7 @@ void drawButton(juce::Graphics &g, juce::Rectangle<float> r0, juce::Colour lit, 
     g.fillRoundedRectangle(hole, rad + 1.5f);
     /* the rubber cap: raised, its sides below its face */
     auto key = r.translated(0.0f, down ? 0.9f : 0.0f);
-    auto face = key.withTrimmedBottom(down ? 1.2f : 2.4f).reduced(0.6f, 0.0f);
+    auto face = key.withTrimmedBottom(down ? 1.6f : 3.4f).reduced(1.0f, 0.6f);
     g.setGradientFill(ColourGradient(on ? Colour(0xff0d6f84) : Colour(0xff55585e), key.getX(), key.getY(),
                                      on ? Colour(0xff03313b) : Colour(0xff2a2c30), key.getX(), key.getBottom(), false));
     g.fillRoundedRectangle(key, rad);
@@ -349,6 +349,11 @@ void drawButton(juce::Graphics &g, juce::Rectangle<float> r0, juce::Colour lit, 
             g.drawLine(x, y, x + 3.0f + 4.0f * rnd.nextFloat(), y + (rnd.nextFloat() - 0.5f) * 2.0f, 0.5f);
         }
     }
+    /* the chamfer: a narrow lit band along the top, a darker one down the right (the lamp is to the left) */
+    g.setColour(Colours::white.withAlpha(on ? 0.30f : 0.12f));
+    g.fillRect(face.getX() + 1.0f, face.getY() + 1.0f, face.getWidth() - 2.0f, 1.4f);
+    g.setColour(Colours::black.withAlpha(on ? 0.18f : 0.25f));
+    g.fillRect(face.getRight() - 2.2f, face.getY() + 1.0f, 1.4f, face.getHeight() - 2.0f);
     /* the bevel: the top edge lit, a soft sheen along the top */
     g.setColour(Colours::white.withAlpha(on ? 0.55f : 0.24f));
     g.drawLine(face.getX() + rad, face.getY() + 0.7f, face.getRight() - rad, face.getY() + 0.7f, 1.0f);

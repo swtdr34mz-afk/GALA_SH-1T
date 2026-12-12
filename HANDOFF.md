@@ -8,6 +8,8 @@
   Bild: docs/facelift-step1.png. Render: cmake -DGALA_SNAPSHOT=ON, GALA_NOCLICK=1 GalaShot out.png 1
 - Panel glatt wie das Original (12.12. mittags, Toms Wunsch): keine Koernung, satiniertes schwarzes Kunststoff,
   Sektionen innen dunkles Blaugrau. Offen: Original hat farbige Rahmen (LFO blau, OSC orange) und weisses Gehaeuse.
+- 12.12. Mittag: Hauptflaeche tief schwarz, Module grau-blau; Display als Punktmatrix-LCD (src/ui/DotFont.h, aus
+  tools/dotfont.py erzeugt); Tasten eckig (Radius 1.8, Fase). Gehaeuse/Rahmen-Farbe weiter offen.
 - Naechste Schritte (nach Toms Feedback): Regler/Fader nach GAIA-Fotos mit eigener Abnutzung je Regler, Logo als
   abgenutzter Aufkleber, Layout luftiger (Spalten fluchten), danach Section-Zoom-Bilder pruefen; dann FIKH-ST.
 
