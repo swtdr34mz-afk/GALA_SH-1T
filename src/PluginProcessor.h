@@ -10,12 +10,15 @@
 #include <array>
 #include <atomic>
 #include "Engine.h"
+#include "SwtdMidiLearn.h"
 #include "Presets.h"
 #include "SwtdRemote.h"
 
-class GalaProcessor : public juce::AudioProcessor, private juce::AsyncUpdater
+class GalaProcessor : public juce::AudioProcessor, private juce::AsyncUpdater, public swtd::MidiLearnHost
 {
 public:
+    swtd::MidiLearn midiLearn;                   /* the plugin's own MIDI learn (saved with the project) */
+    swtd::MidiLearn &getMidiLearn() override { return midiLearn; }
     GalaProcessor();
     ~GalaProcessor() override;
 

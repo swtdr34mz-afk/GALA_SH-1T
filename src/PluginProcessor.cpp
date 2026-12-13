@@ -366,6 +366,9 @@ void GalaProcessor::prepareToPlay(double sampleRate, int)
 
 void GalaProcessor::handleMidi(const juce::MidiMessage &m)
 {
+    /* a learned CC comes first (the fixed CCs below skip it); an MPE note's own CCs stay the note's */
+    if (midiLearn.handle(m, *this, mpeOn && m.getChannel() >= 2))
+        return;
     Engine &e = *engine;
     if (auto *vcmp = apvts.getRawParameterValue("vcm")) e.setVcm(vcmp->load() / 100.0f);   /* (VCM) */
     const int ch = m.getChannel();
@@ -590,6 +593,7 @@ void GalaProcessor::getStateInformation(juce::MemoryBlock &destData)
     state.setProperty("mpe", mpeOn.load(), nullptr);
     state.setProperty("selectedTones", selectedTones.load(), nullptr);
     state.setProperty("fxSelect", fxSelect.load(), nullptr);
+    midiLearn.save(state, *this);
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
     auto *pg = xml->createNewChildElement("GALAPATCH");
     patchToXml(currentPatch(), *pg);
@@ -645,6 +649,7 @@ void GalaProcessor::setStateInformation(const void *data, int sizeInBytes)
     mpeOn = (bool)state.getProperty("mpe", false);
     selectedTones = juce::jlimit(1, 7, (int)state.getProperty("selectedTones", 1));
     fxSelect = juce::jlimit(0, 3, (int)state.getProperty("fxSelect", 0));
+    midiLearn.load(state, *this);
     apvts.replaceState(state);
     if (hasPatch) {
         for (int i = 0; i < NPATCH; i++)
