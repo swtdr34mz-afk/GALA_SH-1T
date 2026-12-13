@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (GALA SH-1T) */
 #include "PluginEditor.h"
+#include "SwtdMidiLearn.h"
 #include "ui/DotFont.h"
 #include "SwtdPresets.h"
 #include "PanelDialog.h"
@@ -114,10 +115,7 @@ bool hostMenu(juce::Component &c, const juce::MouseEvent &e, juce::RangedAudioPa
     if (!e.mods.isPopupMenu())
         return false;
     if (p)
-        if (auto *ed = c.findParentComponentOfClass<juce::AudioProcessorEditor>())
-            if (auto *host = ed->getHostContext())
-                if (auto menu = host->getContextMenuForParameter(p))
-                    menu->showNativeMenu(ed->getMouseXYRelative());
+        swtd::MidiLearn::showMenuFor(c, p);   /* MIDI Learn / Forget MIDI, then the host's menu */
     return true;
 }
 
