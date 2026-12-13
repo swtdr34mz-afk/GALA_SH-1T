@@ -7,6 +7,7 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- MPC: the touch pages fill the screen - larger knobs and keys, spread over the whole page, easier to hit on the smaller MPC screens
 
 ## 1.8.1
 - MPE now switches itself on as soon as an MPE controller plays (or sends its MPE message) - no setting needed. The MPE switch still forces it on. <!-- no-announce -->

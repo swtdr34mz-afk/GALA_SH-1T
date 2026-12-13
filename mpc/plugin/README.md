@@ -19,7 +19,7 @@ Ein zweiter Druck auf dieselbe Funktionstaste öffnet deren zweite Seite.
 | 1 | **TONE 1**: OSC (Pitch, Detune, PWM, PW, Pitch-Hüllkurve, Tone On, Wave, Variation), FILTER (Cutoff, Resonance, Key Follow, Env Depth, Mode, Slope) | **T1 ENV**: Filter-Hüllkurve, Amp (Level, ADSR, Pan), LFO (Rate, Fade, Pitch, Filter, Amp, Pan, Shape, Tempo Sync) |
 | 2 | **TONE 2** | **T2 ENV** |
 | 3 | **TONE 3** | **T3 ENV** |
-| 4 | **COMMON**: Voice (Porta, Octave, Bend, Mono, Legato, Portamento), Sync/Ring, Velocity, Patch (Level, Tempo, Voices, INIT) | **ARP**: Arpeggio, Circuit Mod, Low Boost |
+| 4 | **COMMON**: Voice (Porta, Octave, Bend, Velocity, Mono, Legato, Portamento, LFO Key Trig), Sync/Ring, Patch (Level, Tempo, Voices, INIT) | **ARP**: Arpeggio, Circuit Mod, Low Boost |
 | 5 | **FX**: Effects on, Dist-Block, Dist, Fuzz, Bit Crash | **MOD FX**: Block, Flanger, Phaser, Pitch Shifter |
 | 6 | **DELAY**: Delay, Panning Delay, Reverb | **GATE**: Trance Gate (Pattern, Length, Swing, Depth, Attack, Release, Filter, Rate, Tones) |
 
