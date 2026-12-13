@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+
+## 1.8.2
 - MPC: the touch pages fill the screen - larger knobs and keys, spread over the whole page, easier to hit on the smaller MPC screens
 
 ## 1.8.1
