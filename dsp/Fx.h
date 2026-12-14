@@ -89,10 +89,8 @@ public:
     }
     void clear()
     {
-        for (auto &b : dl)
-            std::fill(b.begin(), b.end(), 0.0f);
-        for (auto &b : md)
-            std::fill(b.begin(), b.end(), 0.0f);
+        /* the delay lines: no loop over them (MBs at high rates, mid-audio) - what was there is just not read */
+        dlFill = mdFill = 0;
         for (auto &b : rvLine)
             std::fill(b.begin(), b.end(), 0.0f);
         for (auto &b : rvAp)
@@ -209,6 +207,8 @@ public:
                     dl[1][(size_t)dlW] = r + softT(dlLp[1] * fb);
                 }
                 dlW = (dlW + 1) & (dlN - 1);
+                if (dlFill < dlN)
+                    dlFill++;
                 float g = eP[2].v / 127.0f * delay.x;
                 l += a * g;
                 r += b * g;
@@ -278,7 +278,7 @@ private:
     Glide dP[4], mP[4], eP[3], eTime, rTime, rDamp, rLevel, lbAmt;
     int dType = DT_DIST, mType = MF_FLANGER, rType = RT_HALL;
     std::vector<float> dl[2], md[2], rvLine[8], rvAp[4], pre;
-    int dlN = 1, dlW = 0, mdN = 1, mdW = 0, pdN = 1, preW = 0;
+    int dlN = 1, dlW = 0, mdN = 1, mdW = 0, dlFill = 0, mdFill = 0, pdN = 1, preW = 0;
     int rvW[8] = {}, rvApW[4] = {};
     float rvLp[8] = {}, rvMph[8] = {}, dlLp[2] = {}, lbS[2] = {};
     /* DIST's */
@@ -306,6 +306,9 @@ private:
     }
     inline float rd(const std::vector<float> &b, int N, int w, float d) const
     {
+        const int fill = (&b == &dl[0] || &b == &dl[1]) ? dlFill : (&b == &md[0] || &b == &md[1]) ? mdFill : N;
+        if (d + 1.0f > (float)fill)
+            return 0.0f;                                         /* (older than the last clear: silence) */
         float p = (float)w - d;
         while (p < 0.0f)
             p += (float)N;
@@ -422,6 +425,8 @@ private:
                 }
             }
             mdW = (mdW + 1) & (mdN - 1);
+            if (mdFill < mdN)
+                mdFill++;
             float lv = mP[3].v / 127.0f;
             yl = x0 + (out[0] * 0.9f + out[1] * 0.6f) * lv;
             yr = x1 + (out[0] * 0.6f + out[1] * 0.9f) * lv;
@@ -444,6 +449,8 @@ private:
             fbS[0] = softT(a * fb);
             fbS[1] = softT(b * fb);
             mdW = (mdW + 1) & (mdN - 1);
+            if (mdFill < mdN)
+                mdFill++;
             float lv = mP[3].v / 127.0f;
             yl = x0 * (1.0f - 0.45f * lv) + a * 0.55f * lv;
             yr = x1 * (1.0f - 0.45f * lv) + b * 0.55f * lv;
