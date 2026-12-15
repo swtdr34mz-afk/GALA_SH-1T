@@ -1715,7 +1715,7 @@ GalaEditor::GalaEditor(GalaProcessor &p) : AudioProcessorEditor(&p), proc(p), pa
     setSize((int)std::lround(W * s), (int)std::lround(H * s));
     help.withManual(kManual, juce::String::fromUTF8("SCH1T"));
     addAndMakeVisible(help);
-    help.place(0.199f, 0.075f, 0.013f);
+    help.place(0.1554f, 0.075f, 0.013f);   /* ? + Ko-fi centred between the name and CIRCUIT MOD */
     swtd::fitToScreen(*this);   /* never larger than the screen it opens on */
     tips.setFinder([this](juce::Component &c, juce::Point<int> pt) -> swtd::Found {
         juce::ignoreUnused(c, pt);
@@ -1727,7 +1727,7 @@ GalaEditor::GalaEditor(GalaProcessor &p) : AudioProcessorEditor(&p), proc(p), pa
 
 void GalaEditor::resized()
 {
-    help.place(0.199f, 0.075f, 0.013f);
+    help.place(0.1554f, 0.075f, 0.013f);   /* ? + Ko-fi centred between the name and CIRCUIT MOD */
     float s = (float)getWidth() / (float)GalaPanel::W;
     zoom.resized();                          /* (the panel\'s scale, or the zoomed section\'s) */
     if (!sized)
