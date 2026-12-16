@@ -1272,7 +1272,7 @@ void Engine::toneChunk(Voice &v, int t, float *L, float *R, float *mod2, bool wa
     if (mpe && v.ch >= 2) semis += v.mbend * 48.0f;   /* (MPE: the note's own bend) */
     if (pat.com[C_DB_MODE] == DB_PITCH)
         semis += dbS * 12.0f;
-    semis += v.tolP * age * 0.14f + v.drP * drift * 0.3f + std::sin(cmWowPh) * drift * 0.04f + vk.cents * 0.01f;
+    semis += v.tolP * age * 0.14f + v.drP * drift * 0.3f + std::sin(cmWowPh) * drift * 0.04f + swtd_vcm_cents(&vk, semis) * 0.01f;
     float inc = minf(hzOf(semis) / sr, 0.45f);
 
     /* the pulse's width: PW, PWM (the LFO) */
