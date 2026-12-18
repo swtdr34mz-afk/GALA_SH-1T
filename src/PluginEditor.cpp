@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (GALA SH-1T) */
 #include "PluginEditor.h"
+#include "SwtdGesture.h"
 #include "SwtdMidiLearn.h"
 #include "ui/DotFont.h"
 #include "SwtdPresets.h"
@@ -88,9 +89,9 @@ void setv(Panel &P, const Bind &b, int v)
         auto *q = shownParam(P, b);
         if (!q)
             return;
-        q->beginChangeGesture();
+        swtd::gestureBegin(q);
         q->setValueNotifyingHost(isFloat(P, b) ? (float)v / 127.0f : q->convertTo0to1((float)v));
-        q->endChangeGesture();
+        swtd::gestureEnd(q);
         P.touchGlobal(q);
         break;
     }
@@ -170,7 +171,7 @@ public:
     }
     void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &w) override
     {
-        int d = w.deltaY > 0 ? 1 : w.deltaY < 0 ? -1 : 0;
+        int d = swtd::wheelSteps(this, w);
         if (d)
             setv(P, cur, ival(P, cur) + d);
     }
@@ -236,7 +237,7 @@ public:
     }
     void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &w) override
     {
-        int d = w.deltaY > 0 ? 1 : w.deltaY < 0 ? -1 : 0;
+        int d = swtd::wheelSteps(this, w);
         if (d)
             setv(P, bind, ival(P, bind) + d);
     }
@@ -787,9 +788,9 @@ public:
     void mouseExit(const juce::MouseEvent &) override
     {
         auto *q = P.proc.global("dbeam");
-        q->beginChangeGesture();
+        swtd::gestureBegin(q);
         q->setValueNotifyingHost(0.0f);
-        q->endChangeGesture();
+        swtd::gestureEnd(q);
     }
 
 private:
@@ -799,9 +800,9 @@ private:
             return;
         float v = juce::jlimit(0.02f, 1.0f, 1.0f - (e.position.y - 8.0f) / ((float)getHeight() - 16.0f));
         auto *q = P.proc.global("dbeam");
-        q->beginChangeGesture();
+        swtd::gestureBegin(q);
         q->setValueNotifyingHost(v);
-        q->endChangeGesture();
+        swtd::gestureEnd(q);
     }
     Panel &P;
     float level = -1.0f;
