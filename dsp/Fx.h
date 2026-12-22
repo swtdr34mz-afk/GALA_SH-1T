@@ -255,6 +255,9 @@ public:
             for (int k = 0; k < 8; k++)
                 ph8[c][k] = flushDn(ph8[c][k]);
         }
+        for (Bq *q : {&vHp, &vPeak, &vPost, &vCab1, &vCab2, &vDc, &vLow1, &vLow2})
+            q->flush();
+        vOs.flush();
         for (float &v : rvLp)
             v = flushDn(v);
     }
@@ -293,6 +296,7 @@ private:
         std::memset(dsLp, 0, sizeof dsLp);
         std::memset(bcLp, 0, sizeof bcLp);
         dsPre = bcHold = bcPh = 0.0f;
+        vType = -1;
     }
     void clearMod()
     {
@@ -336,44 +340,142 @@ private:
             bcLp[1] += (bcLp[0] - bcLp[1]) * k;
             return bcLp[1] * dP[3].v / 100.0f;
         }
+        /* DIST and FUZZ: six types each, every one its own circuit - its own input voicing, gain range, clipper and
+         * cabinet - so they differ even at full drive. The clipper runs at twice the rate (fewer aliases). */
         int type = clampi((int)(dP[1].v + 0.5f), 1, 6);
-        float drive = dP[0].v / 127.0f;
-        /* a guitar amp's input: the lows thinned before the clipper */
-        float khp = 1.0f - std::exp(-2.0f * PI * (dType == DT_FUZZ ? 60.0f : 110.0f) * isr);
-        dsHp[0] += (x - dsHp[0]) * khp;
-        float in = x - dsHp[0] * 0.85f, y;
-        if (dType == DT_DIST) {
-            float g = 1.5f + drive * drive * 90.0f;
-            switch (type) {
-            case 1: y = softT(in * g); break;                                  /* overdrive */
-            case 2: y = clampf(in * g, -1.0f, 1.0f); break;                     /* hard */
-            case 3: y = softT(in * g + 0.25f) - softT(0.25f); break;            /* a tube's lean */
-            case 4: y = softT(softT(in * g * 0.6f) * 3.0f); break;              /* crunch, two stages */
-            case 5: y = softT(clampf(in * g * 2.0f, -1.5f, 1.5f) * 1.6f); break; /* metal */
-            default: {                                                         /* a warm drive */
-                float a = in * g * 0.7f;
-                y = a / (1.0f + std::fabs(a));
-                y *= 1.4f;
-            }
-            }
-        } else {                                                               /* FUZZ */
-            float g = 4.0f + drive * drive * 160.0f, a = in * g;
-            switch (type) {
-            case 1: y = clampf(a, -1.0f, 1.0f); break;
-            case 2: y = clampf(std::fabs(a) * 1.2f - 0.4f, -1.0f, 1.0f); break; /* octave up (rectified) */
-            case 3: y = a > 0.0f ? clampf(a, 0.0f, 1.0f) : softT(a * 0.3f); break;   /* gated, lopsided */
-            case 4: y = clampf(softT(a) * 1.8f + 0.2f * softT(a * a * 0.05f), -1.0f, 1.0f); break;
-            case 5: y = clampf(a, -0.6f, 1.0f) / 0.8f; break;
-            default: y = softT(std::fabs(a) - std::fabs(a * 0.5f) + a * 0.5f) ; break;
-            }
+        bool fuzz = dType == DT_FUZZ;
+        if (type != vType || fuzz != vFuzz || std::fabs(dP[2].v - vPres) > 0.5f)
+            voice(type, fuzz, dP[2].v);
+        const Voicing &V = fuzz ? FUZZ_V[type - 1] : DIST_V[type - 1];
+        if (dP[0].v != vDrive) {                               /* (the gain: only when the drive moves) */
+            vDrive = dP[0].v;
+            vGain = V.gMin * std::pow(V.gMax / V.gMin, vDrive / 127.0f);
         }
-        /* PRESENCE: the cabinet's top */
-        float fc = 1800.0f * std::exp2(dP[2].v / 127.0f * 3.4f);
-        float k = 1.0f - std::exp(-2.0f * PI * minf(fc, 0.45f * sr) * isr);
-        dsLp[0] += (y - dsLp[0]) * k;
-        dsLp[1] += (dsLp[0] - dsLp[1]) * k;
-        return dsLp[1] * dP[3].v / 127.0f * 0.6f;
+        float g = vGain;
+        float in = vPeak.run(vHp.run(x)) * g;
+        float a0, a1;
+        vOs.up(in, a0, a1);
+        float y = vOs.down(clip(V.clip, a0, V.bias), clip(V.clip, a1, V.bias));
+        y = vCab2.run(vCab1.run(vPost.run(y)));
+        y = vDc.run(y);
+        if (V.clip == CL_BASS)                                 /* (the clean lows under the fuzz) */
+            y += vLow2.run(vLow1.run(x)) * 0.9f;
+        (void)isr;
+        return y * V.makeup * dP[3].v / 127.0f;
     }
+    enum Clip { CL_SOFT, CL_HARD, CL_TUBE, CL_STACK, CL_GERM, CL_OCT, CL_GATE, CL_MUFF, CL_BASS };
+    struct Voicing {
+        float hp, preF, preDb, preQ, gMin, gMax;
+        int clip;
+        float bias, cab, postF, postDb, postQ, makeup;
+    };
+    static constexpr Voicing DIST_V[6] = {
+        /* OVERDRIVE: a green pedal - the mids pushed, soft and round */
+        {120.0f, 720.0f, 9.0f, 0.8f, 2.0f, 60.0f, CL_SOFT, 0.0f, 6000.0f, 3500.0f, -2.0f, 0.7f, 0.52f},
+        /* BLUES: little gain, a tube's lean, full range */
+        {70.0f, 1200.0f, 3.0f, 0.7f, 1.2f, 18.0f, CL_TUBE, 0.35f, 8000.0f, 200.0f, 2.0f, 0.7f, 0.49f},
+        /* CRUNCH: a cranked plexi - upper mids, two stages, a 4x12 */
+        {140.0f, 2400.0f, 6.0f, 0.9f, 3.0f, 110.0f, CL_STACK, 0.0f, 4800.0f, 1800.0f, 3.0f, 0.8f, 0.42f},
+        /* HI-GAIN: a lead channel - tight, singing, the mids scooped a little */
+        {260.0f, 1500.0f, 8.0f, 1.0f, 25.0f, 600.0f, CL_STACK, 0.0f, 4200.0f, 750.0f, -6.0f, 0.9f, 0.47f},
+        /* METAL: hard and tight, deep scoop, bright */
+        {420.0f, 3000.0f, 6.0f, 0.8f, 60.0f, 1400.0f, CL_HARD, 0.0f, 5600.0f, 500.0f, -10.0f, 0.7f, 0.69f},
+        /* LO-FI RADIO: a small speaker, a narrow band, hard */
+        {650.0f, 1500.0f, 4.0f, 0.8f, 2.0f, 80.0f, CL_HARD, 0.0f, 2800.0f, 1200.0f, 6.0f, 2.0f, 0.7f},
+    };
+    static constexpr Voicing FUZZ_V[6] = {
+        /* VINTAGE: a germanium fuzz face - lopsided, woolly */
+        {40.0f, 800.0f, 0.0f, 0.7f, 6.0f, 300.0f, CL_GERM, 0.35f, 5000.0f, 300.0f, 2.0f, 0.7f, 0.45f},
+        /* MUFF: two stages, the mids scooped, a wall */
+        {50.0f, 900.0f, 2.0f, 0.7f, 12.0f, 500.0f, CL_MUFF, 0.0f, 4500.0f, 1000.0f, -9.0f, 0.6f, 0.49f},
+        /* OCTAVE: rectified, an octave up, ringing */
+        {150.0f, 1600.0f, 4.0f, 0.8f, 1.0f, 14.0f, CL_OCT, 0.0f, 6000.0f, 2000.0f, 4.0f, 0.8f, 0.75f},
+        /* GATED: a starved battery - it sputters and cuts off */
+        {60.0f, 900.0f, 3.0f, 0.7f, 8.0f, 400.0f, CL_GATE, 0.32f, 4000.0f, 600.0f, 3.0f, 0.8f, 0.36f},
+        /* TONE BENDER: hard, forward, bright */
+        {200.0f, 1200.0f, 6.0f, 0.9f, 20.0f, 800.0f, CL_HARD, 0.0f, 6500.0f, 2500.0f, 3.0f, 0.8f, 0.40f},
+        /* BASS FUZZ: the lows clean, the fuzz above them */
+        {260.0f, 1000.0f, 3.0f, 0.7f, 10.0f, 400.0f, CL_BASS, 0.0f, 4000.0f, 800.0f, 2.0f, 0.8f, 0.39f},
+    };
+    static inline float clip(int c, float x, float bias)
+    {
+        switch (c) {
+        case CL_HARD: return clampf(x, -1.0f, 1.0f);
+        case CL_TUBE: return std::tanh(x + bias) - std::tanh(bias);
+        case CL_STACK: return std::tanh(3.0f * std::tanh(0.6f * x));
+        case CL_GERM: return x > 0.0f ? std::tanh(x * (1.0f - bias)) : std::tanh(x * 0.35f) * 0.55f;
+        case CL_OCT: {                                          /* (the wave times itself: an octave up) */
+            float t = std::tanh(x);
+            return std::tanh(3.0f * (t * t - 0.5f));
+        }
+        case CL_GATE: {
+            float s = std::tanh(x);
+            float m = std::fabs(s) - bias;
+            return m <= 0.0f ? 0.0f : (s > 0.0f ? m : -m) / (1.0f - bias);
+        }
+        case CL_MUFF: return std::tanh(5.0f * std::tanh(x));
+        case CL_BASS: return clampf(x, -1.0f, 1.0f);
+        default: return std::tanh(x);
+        }
+    }
+    /* a type's filters (and PRESENCE: the cabinet's top, an octave either way) */
+    void voice(int type, bool fuzz, float pres)
+    {
+        const Voicing &V = fuzz ? FUZZ_V[type - 1] : DIST_V[type - 1];
+        if (type != vType || fuzz != vFuzz) {
+            vHp = Bq(); vPeak = Bq(); vPost = Bq(); vCab1 = Bq(); vCab2 = Bq(); vDc = Bq(); vLow1 = Bq(); vLow2 = Bq();
+            vOs = HalfBand();
+        }
+        vType = type;
+        vFuzz = fuzz;
+        vDrive = -1.0f;
+        vPres = pres;
+        vHp.hp(V.hp, 0.707f, sr);
+        vPeak.peak(V.preF, V.preDb, V.preQ, sr);
+        vPost.peak(V.postF, V.postDb, V.postQ, sr);
+        float cab = minf(V.cab * std::exp2((pres / 127.0f - 0.5f) * 2.0f), 0.45f * sr);
+        vCab1.lp(cab, 0.6f, sr);
+        vCab2.lp(cab * 1.3f, 0.75f, sr);
+        vDc.hp(25.0f, 0.707f, sr);
+        vLow1.lp(200.0f, 0.707f, sr);
+        vLow2.lp(200.0f, 0.707f, sr);
+    }
+    /* a biquad (RBJ's cookbook) */
+    struct Bq {
+        float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
+        inline float run(float x)
+        {
+            float y = b0 * x + z1;
+            z1 = b1 * x - a1 * y + z2;
+            z2 = b2 * x - a2 * y;
+            return y;
+        }
+        void set(float B0, float B1, float B2, float A0, float A1, float A2)
+        {
+            b0 = B0 / A0; b1 = B1 / A0; b2 = B2 / A0; a1 = A1 / A0; a2 = A2 / A0;
+        }
+        void peak(float f, float db, float q, float fs)
+        {
+            float A = std::pow(10.0f, db / 40.0f), w = 2.0f * PI * f / fs, al = std::sin(w) / (2.0f * q), c = std::cos(w);
+            set(1 + al * A, -2 * c, 1 - al * A, 1 + al / A, -2 * c, 1 - al / A);
+        }
+        void lp(float f, float q, float fs)
+        {
+            float w = 2.0f * PI * f / fs, al = std::sin(w) / (2.0f * q), c = std::cos(w);
+            set((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + al, -2 * c, 1 - al);
+        }
+        void hp(float f, float q, float fs)
+        {
+            float w = 2.0f * PI * f / fs, al = std::sin(w) / (2.0f * q), c = std::cos(w);
+            set((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + al, -2 * c, 1 - al);
+        }
+        void flush() { z1 = flushDn(z1); z2 = flushDn(z2); }
+    };
+    Bq vHp, vPeak, vPost, vCab1, vCab2, vDc, vLow1, vLow2;
+    HalfBand vOs;
+    int vType = -1;
+    bool vFuzz = false;
+    float vPres = -1.0f, vDrive = -1.0f, vGain = 1.0f;
     static inline int clampi(int v, int a, int b) { return v < a ? a : v > b ? b : v; }
 
     /* ------------------------------------------------- FLANGER / PHASER / PITCH --- */

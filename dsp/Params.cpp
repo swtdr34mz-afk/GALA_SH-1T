@@ -29,6 +29,8 @@ static const char *const DELAY[] = {"Off", "Delay", "Panning Delay"};
 static const char *const RVTYPE[] = {"Room", "Plate", "Hall"};
 static const char *const DBMODE[] = {"Off", "Pitch", "Volume", "Assign"};
 static const char *const POL[] = {"+", "-"};
+static const char *const DISTTYPE[] = {"", "Overdrive", "Blues", "Crunch", "Hi-Gain", "Metal", "Lo-Fi Radio"};
+static const char *const FUZZTYPE[] = {"", "Vintage", "Muff", "Octave", "Gated", "Tone Bender", "Bass Fuzz"};
 static const char *const DBTONES[] = {"All", "Tone 1", "Tone 2", "Tone 3"};
 static const char *const PS2[] = {"-12", "-7", "-5", "-2", "-1", "0", "+1", "+2", "+5", "+7", "+12"};
 static const char *const DLSYNC[] = {"1/32", "1/16T", "1/16", "1/8T", "1/16.", "1/8", "1/4T",
@@ -123,11 +125,11 @@ const ParamDef COMMON[NCOMMON] = {
     B("fx_on", "Effects On", 1),
     C("dist", "Dist Block", 4, DT_OFF, DIST),
     N("dist_drive", "Dist Drive", 0, 127, 64),
-    N("dist_type", "Dist Type", 1, 6, 1),
+    {"dist_type", "Dist Type", 1, 6, 1, K_CHOICE, DISTTYPE},
     N("dist_pres", "Dist Presence", 0, 127, 64),
     N("dist_level", "Dist Level", 0, 127, 90),
     N("fuzz_drive", "Fuzz Drive", 0, 127, 64),
-    N("fuzz_type", "Fuzz Type", 1, 6, 1),
+    {"fuzz_type", "Fuzz Type", 1, 6, 1, K_CHOICE, FUZZTYPE},
     N("fuzz_pres", "Fuzz Presence", 0, 127, 64),
     N("fuzz_level", "Fuzz Level", 0, 127, 90),
     N("bc_rate", "Bit Crash Rate", 0, 127, 60),
