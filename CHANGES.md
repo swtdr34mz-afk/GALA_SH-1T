@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- Look: the sections' frames printed in their colours as on the original (LFO blue, OSC/FILTER/AMP orange, EFFECTS red, TRANCE GATE cyan ...), the name as a worn vinyl sticker, every knob and fader cap worn its own way (thumb polish, grime in the ribs)
+- LED glow no longer cut off at its edges (no small boxes round the lit LEDs)
 - [minor] New factory: the INIT PATCH and three SIGNATURE sounds to learn from (Supersaw Poly, Glass Pad, Drive Bass) - an instrument to learn, not a preset dispenser. Had SCH1T before? The 64 old patches stay with you as your own, in Patches/Legacy
 - A one-time welcome card for new players: start from INIT, learn from the three SIGNATUREs, share your sounds on Discord
 - BANK and NUMBER now reach your own patches too (after the factory four)

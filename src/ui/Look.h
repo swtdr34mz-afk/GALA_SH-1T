@@ -18,6 +18,13 @@ const juce::Colour body{0xff17181b}, panel{0xff24262a}, panelDark{0xff1b1c1f}, s
     red{0xff2ee6ff}, green{0xff2ee6ff}, orange{0xff2ee6ff}, lcdBg{0xff0b1016}, lcd{0xff9fe7ff}, lcdDim{0xff3e6a7c};
 }
 
+/* the sections' print colours, as on the original's panel (muted, so the cyan light stays the only bright one) */
+namespace sec
+{
+const juce::Colour grey{0xff8d939b}, blue{0xff5f8fc4}, orange{0xffc98a4a}, red{0xffc2605a}, green{0xff7fa760},
+    cyan{0xff4fb8c6}, yellow{0xffc9b25a}, pink{0xffbd6f9a};
+}
+
 enum class Face { label, title, logo, mono };
 
 /* the fonts and the tag: they live while an editor is open (a SharedResourcePointer in each) */

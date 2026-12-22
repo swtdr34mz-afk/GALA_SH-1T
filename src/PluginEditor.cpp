@@ -348,14 +348,15 @@ public:
         for (int i = 0; i < n; i++) {
             auto r = cell(i);
             float led = juce::jmin(10.0f, (horiz ? r.getWidth() : r.getHeight()) * 0.55f);
-            juce::Point<float> c = horiz ? juce::Point<float>(r.getCentreX(), r.getY() + led * 0.6f) : juce::Point<float>(r.getX() + led * 0.6f, r.getCentreY());
+            const float m = led * 1.1f;      /* (room for the glow inside the component: no cut-off boxes) */
+            juce::Point<float> c = horiz ? juce::Point<float>(r.getCentreX(), r.getY() + m) : juce::Point<float>(r.getX() + m, r.getCentreY());
             drawLed(g, c, led, colour, i == shown ? 1.0f : 0.0f);
             g.setColour(i == shown ? col::legend : col::dim);
             g.setFont(font(Face::title, 12.5f));
             if (horiz)
-                g.drawFittedText(names[i], r.withTrimmedTop((int)(led * 1.3f)).toNearestInt(), juce::Justification::centredTop, 1, 0.7f);
+                g.drawFittedText(names[i], r.withTrimmedTop((int)(m + led * 0.7f)).toNearestInt(), juce::Justification::centredTop, 1, 0.7f);
             else
-                g.drawFittedText(names[i], r.withTrimmedLeft((int)(led * 1.5f)).toNearestInt(), juce::Justification::centredLeft, 1, 0.7f);
+                g.drawFittedText(names[i], r.withTrimmedLeft((int)(m + led * 0.9f)).toNearestInt(), juce::Justification::centredLeft, 1, 0.7f);
         }
     }
     void poll() override
@@ -1065,7 +1066,7 @@ void Panel::build()
     };
 
     /* ============================================================ the top: name, CIRCUIT MOD, display, patches */
-    S(372, 36, 664, 118, "", col::orange);
+    S(372, 36, 664, 118, "", sec::grey);
     {
         /* CIRCUIT MOD: its button flickers like a tired lamp, now and then even when off, to be noticed */
         struct Flicker {
@@ -1140,7 +1141,7 @@ void Panel::build()
 
     /* ============================================================ D BEAM */
     const float Y0 = 132, Y1 = 512;
-    S(34, Y0, 184, Y1, "AIR PAD", Colour(0xffd9d9d9));
+    S(34, Y0, 184, Y1, "AIR PAD", sec::red);
     {
         auto *pad = add<DBeamPad>(*this);
         pad->setBounds(46, 166, 126, 150);
@@ -1177,7 +1178,7 @@ void Panel::build()
     }
 
     /* ============================================================ TONE */
-    S(194, Y0, 324, Y1, "TONE", Colour(0xffd9d9d9));
+    S(194, Y0, 324, Y1, "TONE", sec::green);
     for (int t = 0; t < 3; t++) {
         float y = 176 + t * 86.0f;
         L("TONE " + juce::String(t + 1), 259, y, 110, 15.0f);
@@ -1218,7 +1219,7 @@ void Panel::build()
     }, "COPY");
 
     /* ============================================================ LFO */
-    S(334, Y0, 624, Y1, "LFO", col::blue);
+    S(334, Y0, 624, Y1, "LFO", sec::blue);
     {
         L("SHAPE", 372, 160, 60, 12.0f);
         B(348, 176, 50, 26, [] { return Colours::transparentBlack; }, cycle(Bind::T(T_LFO_SHAPE)))->param = P_(Bind::T(T_LFO_SHAPE));
@@ -1239,7 +1240,7 @@ void Panel::build()
     }
 
     /* ============================================================ OSC */
-    S(634, Y0, 994, Y1, "OSC", col::amber);
+    S(634, Y0, 994, Y1, "OSC", sec::orange);
     {
         L("WAVE", 672, 160, 60, 12.0f);
         B(648, 176, 50, 26, [] { return Colours::transparentBlack; }, cycle(Bind::T(T_WAVE)))->param = P_(Bind::T(T_WAVE));
@@ -1262,7 +1263,7 @@ void Panel::build()
     }
 
     /* ============================================================ FILTER */
-    S(1004, Y0, 1274, Y1, "FILTER", col::amber);
+    S(1004, Y0, 1274, Y1, "FILTER", sec::orange);
     {
         L("MODE", 1042, 160, 60, 12.0f);
         B(1018, 176, 50, 26, [] { return Colours::transparentBlack; }, cycle(Bind::T(T_FMODE)))->param = P_(Bind::T(T_FMODE));
@@ -1282,7 +1283,7 @@ void Panel::build()
     }
 
     /* ============================================================ AMP */
-    S(1284, Y0, 1444, Y1, "AMP", col::amber);
+    S(1284, Y0, 1444, Y1, "AMP", sec::orange);
     {
         K(1330, 214, 62, Bind::T(T_LEVEL), "LEVEL");
         K(1408, 196, 42, Bind::T(T_PAN), "PAN");
@@ -1294,7 +1295,7 @@ void Panel::build()
     }
 
     /* ============================================================ EFFECTS */
-    S(1454, Y0, 1666, Y1, "EFFECTS", Colour(0xffd9d9d9));
+    S(1454, Y0, 1666, Y1, "EFFECTS", sec::red);
     {
         /* SELECT CONTROL: the block whose knobs show (it follows the block last pressed) */
         static const char *BLOCK[5] = {"DIST", "FLANGER", "DELAY", "REVERB", "LOW BOOST"};
@@ -1385,7 +1386,7 @@ void Panel::build()
 
     /* ============================================================ MOD LFO */
     const float Z0 = 524, Z1 = 772;
-    S(34, Z0, 324, Z1, "MOD LFO", col::blue);
+    S(34, Z0, 324, Z1, "MOD LFO", sec::blue);
     {
         L("for the mod lever", 220, 532, 150, 11.0f, col::dim);
         L("SHAPE", 72, 560, 60, 11.5f);
@@ -1404,7 +1405,7 @@ void Panel::build()
     }
 
     /* ============================================================ PERFORM */
-    S(334, Z0, 624, Z1, "PERFORM", Colour(0xffd9d9d9));
+    S(334, Z0, 624, Z1, "PERFORM", sec::grey);
     {
         struct Tg { const char *n; Bind b; Colour c; };
         Tg tg[5] = {{"MONO", Bind::C(C_MONO), col::red}, {"LEGATO", Bind::C(C_LEGATO), col::red},
@@ -1447,7 +1448,7 @@ void Panel::build()
     }
 
     /* ============================================================ TRANCE GATE */
-    S(634, Z0, 1274, Z1, "TRANCE GATE", col::cyan);
+    S(634, Z0, 1274, Z1, "TRANCE GATE", sec::cyan);
     {
         B(804, 528, 54, 28, litIf(Bind::C(C_GATE_ON), col::cyan), toggle(Bind::C(C_GATE_ON)), "ON")->param = P_(Bind::C(C_GATE_ON));
         auto *pat = add<TextBox>([&pr] {
@@ -1494,7 +1495,7 @@ void Panel::build()
     }
 
     /* ============================================================ ARPEGGIO */
-    S(1284, Z0, 1444, Z1, "ARPEGGIO", col::amber);
+    S(1284, Z0, 1444, Z1, "ARPEGGIO", sec::yellow);
     {
         B(1388, 528, 50, 24, litIf(Bind::C(C_ARP_ON), col::red), toggle(Bind::C(C_ARP_ON)), "ON")->param = P_(Bind::C(C_ARP_ON));
         auto *nm = add<TextBox>([&pr] {
@@ -1513,7 +1514,7 @@ void Panel::build()
     }
 
     /* ============================================================ PHRASE RECORDER */
-    S(1454, Z0, 1666, Z1, "PHRASE REC", Colour(0xffd9d9d9));
+    S(1454, Z0, 1666, Z1, "PHRASE REC", sec::pink);
     {
         auto blink = [] { return (juce::Time::getMillisecondCounter() / 250) % 2 == 0; };
         L("PLAY/STOP", 1490, 548, 70, 10.0f);
@@ -1577,13 +1578,13 @@ void Panel::build()
        controller or the DAW) */
     {
         const float Q0 = 784, Q1 = 868;
-        S(34, Q0, 334, Q1, "CONTROLLER", col::frame);
+        S(34, Q0, 334, Q1, "CONTROLLER", sec::grey);
         add<Lever>(*this, true)->setBounds(54, (int)Q0 + 24, 120, 34);
         L("BENDER", 114, Q0 + 66, 120, 11.0f, col::dim);
         add<Lever>(*this, false)->setBounds(194, (int)Q0 + 24, 120, 34);
         L("MODULATION", 254, Q0 + 66, 140, 11.0f, col::dim);
         /* LOW SPLIT: a bass voice under the split point (C3 by default), the same sound */
-        S(344, Q0, 704, Q1, "LOW SPLIT", col::frame);
+        S(344, Q0, 704, Q1, "LOW SPLIT", sec::cyan);
         L("ON", 405, Q0 + 66, 60, 10.0f);
         B(380, Q0 + 32, 50, 26, litIf(Bind::C(C_SPLIT), col::glow), toggle(Bind::C(C_SPLIT)))->param = P_(Bind::C(C_SPLIT));
         auto *pt = add<TextBox>([this] {
@@ -1595,13 +1596,13 @@ void Panel::build()
         K(570, Q0 + 52, 40, Bind::C(C_SPLIT_PT), "POINT");
         K(648, Q0 + 52, 40, Bind::C(C_SPLIT_OCT), "OCTAVE");
         /* PUMP: the sound ducks in time, the trance pump without a kick */
-        S(714, Q0, 1074, Q1, "PUMP", col::frame);
+        S(714, Q0, 1074, Q1, "PUMP", sec::cyan);
         L("ON", 775, Q0 + 66, 60, 10.0f);
         B(750, Q0 + 32, 50, 26, litIf(Bind::C(C_PUMP), col::glow), toggle(Bind::C(C_PUMP)))->param = P_(Bind::C(C_PUMP));
         K(860, Q0 + 52, 40, Bind::C(C_PUMP_DEPTH), "DEPTH");
         K(940, Q0 + 52, 40, Bind::C(C_PUMP_RATE), "RATE");
         K(1020, Q0 + 52, 40, Bind::C(C_PUMP_SHAPE), "SHAPE");
-        S(1084, Q0, 1444, Q1, "OUTPUT", col::frame);
+        S(1084, Q0, 1444, Q1, "OUTPUT", sec::grey);
         K(1260, Q0 + 52, 44, Bind::C(C_PATCH_LEVEL), "PATCH LEVEL");
         K(1380, Q0 + 52, 48, Bind::G("volume"), "VOLUME");
     }
@@ -1623,15 +1624,78 @@ void Panel::paint(juce::Graphics &g)
             drawBody(bg, all);
             for (auto &s : sections)
                 drawSection(bg, s.first, s.second.first, s.second.second);
-            /* the name: SCH in the panel's own type, 1T in the accent, SYNTHESIZER */
+            /* the name: a worn vinyl sticker - a hair crooked, its cut edge catching the light, a thin shadow, the top
+             * right corner lifting, dust along its edges; the print (SCH off-white, 1T in the light's colour) rubbed
+             * off at the letters' feet, fine scratches and pin holes */
             {
+                juce::Graphics::ScopedSaveState ss(bg);
                 auto lf = font(Face::logo, 56.0f);
-                const float w1 = juce::GlyphArrangement::getStringWidth(lf, "SCH");
+                const float w1 = juce::GlyphArrangement::getStringWidth(lf, "SCH"), w2 = juce::GlyphArrangement::getStringWidth(lf, "1T");
+                const juce::Rectangle<float> st(36.0f, 34.0f, w1 + w2 + 34.0f, 58.0f);
+                bg.addTransform(juce::AffineTransform::rotation(-0.012f, st.getCentreX(), st.getCentreY()));
+                juce::Path body;
+                const float lift = 9.0f;               /* (the lifted corner: cut off the flat part, drawn on its own) */
+                body.startNewSubPath(st.getX() + 3.0f, st.getY());
+                body.lineTo(st.getRight() - lift, st.getY());
+                body.lineTo(st.getRight(), st.getY() + lift);
+                body.lineTo(st.getRight(), st.getBottom() - 3.0f);
+                body.quadraticTo(st.getRight(), st.getBottom(), st.getRight() - 3.0f, st.getBottom());
+                body.lineTo(st.getX() + 3.0f, st.getBottom());
+                body.quadraticTo(st.getX(), st.getBottom(), st.getX(), st.getBottom() - 3.0f);
+                body.lineTo(st.getX(), st.getY() + 3.0f);
+                body.quadraticTo(st.getX(), st.getY(), st.getX() + 3.0f, st.getY());
+                body.closeSubPath();
+                bg.setColour(juce::Colours::black.withAlpha(0.45f));
+                bg.fillPath(body, juce::AffineTransform::translation(0.8f, 1.4f));
+                bg.setGradientFill(juce::ColourGradient(juce::Colour(0xff1d1f23), st.getX(), st.getY(), juce::Colour(0xff111214), st.getX(), st.getBottom(), false));
+                bg.fillPath(body);
+                bg.setGradientFill(juce::ColourGradient(juce::Colours::white.withAlpha(0.06f), st.getX(), st.getY(), juce::Colours::white.withAlpha(0.0f), st.getX() + st.getWidth() * 0.5f, st.getBottom(), false));
+                bg.fillPath(body);                     /* (vinyl: a faint sheen from the lamp at the left) */
+                bg.setColour(juce::Colours::white.withAlpha(0.16f));
+                bg.strokePath(body, juce::PathStrokeType(0.8f));
+                {                                       /* the lifted corner: its back, lighter, and its shadow */
+                    juce::Path c;
+                    c.addTriangle(st.getRight() - lift, st.getY(), st.getRight(), st.getY() + lift, st.getRight() - lift * 0.35f, st.getY() + lift * 0.35f);
+                    bg.setColour(juce::Colours::black.withAlpha(0.35f));
+                    bg.fillPath(c, juce::AffineTransform::translation(1.2f, 1.6f));
+                    bg.setColour(juce::Colour(0xff3a3c40));
+                    bg.fillPath(c);
+                    bg.setColour(juce::Colours::white.withAlpha(0.22f));
+                    bg.strokePath(c, juce::PathStrokeType(0.6f));
+                }
                 bg.setFont(lf);
-                bg.setColour(col::legend.withAlpha(0.92f));
-                bg.drawText("SCH", juce::Rectangle<float>(46, 30, w1 + 4.0f, 64), juce::Justification::centredLeft, false);
-                bg.setColour(col::glow);
-                bg.drawText("1T", juce::Rectangle<float>(46 + w1 + 2.0f, 30, 120, 64), juce::Justification::centredLeft, false);
+                const float tx = st.getX() + 12.0f, ty = st.getY() - 3.0f;
+                bg.setColour(juce::Colour(0xffe8e3d6).withAlpha(0.9f));
+                bg.drawText("SCH", juce::Rectangle<float>(tx, ty, w1 + 4.0f, 64), juce::Justification::centredLeft, false);
+                bg.setColour(col::glow.interpolatedWith(juce::Colour(0xffe8e3d6), 0.15f));
+                bg.drawText("1T", juce::Rectangle<float>(tx + w1 + 2.0f, ty, w2 + 8.0f, 64), juce::Justification::centredLeft, false);
+                juce::Random rr(77);
+                const float feet = ty + 32.0f + 20.0f;  /* (the baseline: where fingers rub) */
+                for (int i = 0; i < 70; i++) {          /* print rubbed off at the feet */
+                    float x = tx + rr.nextFloat() * (w1 + w2 + 6.0f), y = feet - rr.nextFloat() * rr.nextFloat() * 14.0f;
+                    float sz = 0.8f + rr.nextFloat() * 2.2f;
+                    bg.setColour(juce::Colour(0xff17181b).withAlpha(0.55f + 0.4f * rr.nextFloat()));
+                    bg.fillEllipse(juce::Rectangle<float>(sz * (1.0f + rr.nextFloat()), sz).withCentre({x, y}));
+                }
+                for (int i = 0; i < 26; i++) {          /* pin holes in the print */
+                    float sz = 0.5f + rr.nextFloat() * 0.8f;
+                    bg.setColour(juce::Colour(0xff17181b).withAlpha(0.8f));
+                    bg.fillEllipse(juce::Rectangle<float>(sz, sz).withCentre({tx + rr.nextFloat() * (w1 + w2), st.getY() + 8.0f + rr.nextFloat() * 42.0f}));
+                }
+                for (int i = 0; i < 7; i++) {           /* fine scratches across the vinyl */
+                    float x = st.getX() + rr.nextFloat() * st.getWidth(), y = st.getY() + rr.nextFloat() * st.getHeight();
+                    float a = -0.4f + rr.nextFloat() * 0.8f, len = 6.0f + rr.nextFloat() * 18.0f;
+                    bg.setColour(juce::Colours::white.withAlpha(0.06f + 0.06f * rr.nextFloat()));
+                    bg.drawLine(x, y, x + std::cos(a) * len, y + std::sin(a) * len, 0.5f);
+                }
+                for (int i = 0; i < 40; i++) {          /* dust caught along the edges */
+                    bool horiz = rr.nextBool();
+                    float x = horiz ? st.getX() + rr.nextFloat() * (st.getWidth() - lift) : (rr.nextBool() ? st.getX() : st.getRight()) + (rr.nextFloat() - 0.5f) * 2.5f;
+                    float y = horiz ? (rr.nextBool() ? st.getY() : st.getBottom()) + (rr.nextFloat() - 0.5f) * 2.5f : st.getY() + lift + rr.nextFloat() * (st.getHeight() - lift);
+                    float sz = 0.5f + rr.nextFloat() * 1.0f;
+                    bg.setColour(juce::Colour(0xff8a8476).withAlpha(0.2f + 0.3f * rr.nextFloat()));
+                    bg.fillEllipse(juce::Rectangle<float>(sz, sz).withCentre({x, y}));
+                }
             }
             bg.setColour(col::dim);
             bg.setFont(font(Face::title, 13.0f));

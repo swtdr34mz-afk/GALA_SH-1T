@@ -103,9 +103,10 @@ void drawSection(juce::Graphics &g, juce::Rectangle<float> r, const juce::String
     g.fillRoundedRectangle(r, 9.0f);
     g.setColour(Colours::black.withAlpha(0.35f));
     g.drawRoundedRectangle(r.translated(0.0f, 1.5f), 9.0f, 1.5f);
-    (void)accent;                                    /* (the frames all grey now, as on the original) */
-    g.setColour(col::frame);
-    g.drawRoundedRectangle(r, 9.0f, 1.4f);
+    /* the frame printed in the section's colour, as on the original (muted, a little uneven like screen print) */
+    const Colour line = accent.interpolatedWith(col::frame, 0.25f);
+    g.setColour(line);
+    g.drawRoundedRectangle(r, 9.0f, 1.5f);
     if (title.isNotEmpty()) {
         /* the title in its tab: straight, its outer corners rounded like the frame */
         auto f = font(Face::title, 18.0f);
@@ -115,9 +116,9 @@ void drawSection(juce::Graphics &g, juce::Rectangle<float> r, const juce::String
         tab.addRoundedRectangle(x, y, w + 6.0f, 24.0f, 9.0f, 9.0f, true, false, false, true);
         g.setColour(col::panelDark);
         g.fillPath(tab);
-        g.setColour(col::frame);
-        g.strokePath(tab, PathStrokeType(1.4f));
-        g.setColour(col::legend.withAlpha(0.9f));
+        g.setColour(line);
+        g.strokePath(tab, PathStrokeType(1.5f));
+        g.setColour(accent.interpolatedWith(col::legend, 0.35f));
         g.setFont(f);
         g.drawText(title, Rectangle<float>(x + 10.0f, y + 1.0f, w, 23.0f), Justification::centredLeft, false);
     }
@@ -203,6 +204,34 @@ void drawKnob(juce::Graphics &g, juce::Rectangle<float> r, float pos, bool bipol
         g.setColour(Colour(0xff1a1b1d));
         g.fillEllipse(Rectangle<float>(w * 0.9f, w * 0.9f).withCentre(top.getPointOnCircumference(rb * (0.55f + 0.25f * rnd.nextFloat()), ang)));
     }
+    /* its own wear: some knobs turned a lot (the cap polished where the thumb sits, the ribs rubbed bright),
+     * dust and grime down in the ribs on the side away from the hand, never two the same */
+    const float use = rnd.nextFloat();
+    if (use > 0.35f) {
+        float ta = -2.3f + rnd.nextFloat() * 1.2f;                         /* (where the thumb takes it) */
+        auto pc = top.getPointOnCircumference(rb * 0.42f, ta);
+        ColourGradient pol(Colours::white.withAlpha(0.07f + 0.08f * use), pc.x, pc.y, Colours::white.withAlpha(0.0f),
+                           pc.x + rb * 0.55f, pc.y, true);
+        g.setGradientFill(pol);
+        g.fillEllipse(cap);
+        for (int i = 0; i < ribs; i += 2) {                                /* rubbed bright along the grip */
+            float a = MathConstants<float>::twoPi * (float)i / (float)ribs;
+            float near = std::cos(a - ta);
+            if (near < 0.55f)
+                continue;
+            g.setColour(Colours::white.withAlpha(0.05f * use * near));
+            g.drawLine(Line<float>(skirtTop.getCentre().getPointOnCircumference(rb * 0.86f, a), skirtTop.getCentre().getPointOnCircumference(rb * 0.97f, a)),
+                       jmax(0.6f, d * 0.014f));
+        }
+    }
+    int grime = 3 + rnd.nextInt(9);
+    for (int i = 0; i < grime; i++) {                                      /* dirt in the ribs, mostly bottom right */
+        float a = 0.4f + (rnd.nextFloat() - 0.5f) * 2.4f;
+        auto pt = skirtTop.getCentre().getPointOnCircumference(rb * (0.82f + 0.14f * rnd.nextFloat()), a);
+        float sz = jmax(0.6f, d * (0.010f + 0.016f * rnd.nextFloat()));
+        g.setColour(Colour(0xff6b6457).withAlpha(0.25f + 0.3f * rnd.nextFloat()));
+        g.fillEllipse(Rectangle<float>(sz, sz).withCentre(pt));
+    }
 }
 
 /* ------------------------------------------------------------------------------- the fader --- */
@@ -280,6 +309,22 @@ void drawFader(juce::Graphics &g, juce::Rectangle<float> r, float pos, bool bipo
         g.setColour(Colour(0xff2a2c30).withAlpha(0.55f));
         g.fillRect(Rectangle<float>(1.0f + rnd.nextFloat() * 1.5f, th + 0.4f).withCentre({wx, ly}));
     }
+    /* the face: polished where the finger pushes it (some more than others), grime in the corners */
+    float fu = rnd.nextFloat();
+    if (fu > 0.3f) {
+        ColourGradient pol(Colours::white.withAlpha(0.05f + 0.07f * fu), face.getCentreX() + (rnd.nextFloat() - 0.5f) * 4.0f, face.getY() + face.getHeight() * 0.35f,
+                           Colours::white.withAlpha(0.0f), face.getCentreX() + face.getWidth() * 0.45f, face.getY() + face.getHeight() * 0.35f, true);
+        g.setGradientFill(pol);
+        g.fillRoundedRectangle(face.reduced(1.0f), 3.0f);
+    }
+    for (int i = 0, n = 2 + rnd.nextInt(5); i < n; i++) {
+        float gx = rnd.nextBool() ? face.getX() + 1.5f + rnd.nextFloat() * 2.0f : face.getRight() - 1.5f - rnd.nextFloat() * 2.0f;
+        float gy = face.getY() + face.getHeight() * rnd.nextFloat();
+        float sz = 0.7f + rnd.nextFloat() * 1.1f;
+        g.setColour(Colour(0xff6b6457).withAlpha(0.25f + 0.3f * rnd.nextFloat()));
+        g.fillEllipse(Rectangle<float>(sz, sz).withCentre({gx, gy}));
+    }
+
 }
 
 /* ------------------------------------------------------------------------------- buttons, LEDs --- */
@@ -424,9 +469,11 @@ void drawLed(juce::Graphics &g, juce::Point<float> c, float s, juce::Colour colo
     using namespace juce;
     level = jlimit(0.0f, 1.0f, level);
     auto r = Rectangle<float>(s, s).withCentre(c);
-    if (level > 0.02f) {
-        g.setColour(colour.withAlpha(0.35f * level));
-        g.fillEllipse(r.expanded(s * 0.7f));
+    if (level > 0.02f) {                       /* the glow: soft, gone within half the LED's size round it */
+        ColourGradient glow(colour.withAlpha(0.5f * level), c.x, c.y, colour.withAlpha(0.0f), c.x + s * 0.95f, c.y, true);
+        glow.addColour(0.45, colour.withAlpha(0.28f * level));
+        g.setGradientFill(glow);
+        g.fillEllipse(r.expanded(s * 0.45f));
     }
     g.setColour(Colour(0xff160909).interpolatedWith(colour, 0.15f + 0.85f * level));
     g.fillEllipse(r);
