@@ -6,6 +6,8 @@
 #include "PanelDialog.h"
 #include "PluginEditor.h"
 #include "SwtdFolder.h"
+#include "Welcome.h"
+#include "WindowSize.h"
 
 using namespace gl;
 
@@ -79,6 +81,7 @@ GalaProcessor::GalaProcessor()
     sent.assign(NPATCH, 0);
     for (int i = 0; i < NPATCH; i++)
         pparam[(size_t)i] = apvts.getParameter(paramId(i));
+    keepLegacyBank();
     loadUserPatches();
     live = factory(0);
     std::memcpy(userGate, live.gate, sizeof userGate);
@@ -300,6 +303,28 @@ bool GalaProcessor::patchFromXml(const juce::XmlElement &x, Patch &p)
     if (mb.fromBase64Encoding(x.getStringAttribute("gate")) && mb.getSize() == sizeof p.gate)
         std::memcpy(p.gate, mb.getData(), sizeof p.gate);
     return true;
+}
+
+/* the factory is now the INIT PATCH and three SIGNATURE sounds; a player who had SCH1T before keeps the old bank,
+ * written once as their own patches into Patches/Legacy (new players start without it). Their own patches are never
+ * touched. */
+void GalaProcessor::keepLegacyBank()
+{
+    bool usedBefore = winsize::file("GALA_SH-1T").existsAsFile() || swtd::folder::of("SCH1T").isDirectory()
+                      || swtd::folder::of("GALA SH-1T").isDirectory();
+    if (!welcome::firstRun("SCH1T", usedBefore))
+        return;
+    auto folder = patchFolder().getChildFile("Legacy");
+    if (!folder.createDirectory())
+        return;
+    for (int i = 0; i < NLEGACY; i++) {
+        juce::XmlElement x("GALAPATCH");
+        patchToXml(legacy(i), x);
+        auto name = juce::File::createLegalFileName(juce::String(legacy(i).name));
+        auto f = folder.getChildFile(juce::String(i + 1).paddedLeft('0', 3) + " " + name + ".gala");
+        if (!f.existsAsFile())
+            x.writeTo(f);
+    }
 }
 
 void GalaProcessor::loadUserPatches()

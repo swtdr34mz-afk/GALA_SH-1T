@@ -537,7 +537,7 @@ int main(int argc, char **argv)
     dir.createDirectory();
     bool preview = argc > 2 && juce::String(argv[2]) == "--preview";
     int prog = argc > (preview ? 3 : 2) ? atoi(argv[preview ? 3 : 2]) : 0;
-    const Patch &pt = factory(prog);
+    const Patch &pt = legacy(prog);
     for (int p = 0; p < NPATCH; p++) V[p] = patchGet(pt, p);
     V[NPATCH] = 1;                       /* (VOICES: 16) */
     V[NPATCH + 1] = 0;

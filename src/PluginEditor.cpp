@@ -550,7 +550,7 @@ public:
     void poll() override
     {
         int prog = P.proc.getCurrentProgram();
-        juce::String a = prog < NFACTORY ? juce::String::charToString((juce::juce_wchar)('A' + prog / 8)) + juce::String(prog % 8 + 1) : "U" + juce::String(prog - NFACTORY + 1);
+        juce::String a = prog < 64 ? juce::String::charToString((juce::juce_wchar)('A' + prog / 8)) + juce::String(prog % 8 + 1) : "U" + juce::String(prog - NFACTORY + 1);
         juce::String b = P.proc.patchName();
         juce::String c;
         double now = juce::Time::getMillisecondCounterHiRes();
@@ -950,14 +950,9 @@ void Panel::timerCallback()
 void Panel::patchMenu()
 {
     juce::PopupMenu m;
-    for (int b = 0; b < 8; b++) {
-        juce::PopupMenu sub;
-        for (int k = 0; k < 8; k++) {
-            int i = b * 8 + k;
-            sub.addItem(1 + i, juce::String::charToString((juce::juce_wchar)('A' + b)) + juce::String(k + 1) + "  " + factory(i).name, true, proc.getCurrentProgram() == i);
-        }
-        m.addSubMenu(juce::String::charToString((juce::juce_wchar)('A' + b)) + "  " + BANK_NAME[b], sub);
-    }
+    for (int i = 0; i < NFACTORY; i++)   /* the INIT PATCH and the three SIGNATURE sounds */
+        m.addItem(1 + i, juce::String::charToString((juce::juce_wchar)('A' + i / 8)) + juce::String(i % 8 + 1) + "  " + factory(i).name,
+                  true, proc.getCurrentProgram() == i);
     if (!proc.userPatches.empty()) {
         juce::PopupMenu u;
         swtd::presets::addGrouped(u, proc.userCategories, proc.getCurrentProgram() - NFACTORY, [this](juce::PopupMenu &t, int i) {
@@ -1118,11 +1113,21 @@ void Panel::build()
         L("NUMBER", 1140, 76, 60, 11.0f, col::dim);
         for (int i = 0; i < 8; i++) {
             float x = 1112 + i * 46.0f;
-            B(x, 48, 44, 26, [&pr, i] { int p = pr.getCurrentProgram(); return p < NFACTORY && p / 8 == i ? col::red : Colours::transparentBlack; },
-              [&pr, i](const juce::MouseEvent &) { int p = pr.getCurrentProgram(); pr.setCurrentProgram(i * 8 + (p < NFACTORY ? p % 8 : 0)); },
+            B(x, 48, 44, 26, [&pr, i] { int p = pr.getCurrentProgram(); return p < 64 && p / 8 == i ? col::red : Colours::transparentBlack; },
+              [&pr, i](const juce::MouseEvent &) {   /* (BANK x NUMBER: the first 64 of the list - factory, then your own) */
+                  int p = pr.getCurrentProgram(), t = i * 8 + (p < 64 ? p % 8 : 0);
+                  if (t >= pr.programCount())
+                      t = i * 8;
+                  if (t < pr.programCount())
+                      pr.setCurrentProgram(t);
+              },
               juce::String::charToString((juce::juce_wchar)('A' + i)));
-            B(x, 88, 44, 26, [&pr, i] { int p = pr.getCurrentProgram(); return p < NFACTORY && p % 8 == i ? col::red : Colours::transparentBlack; },
-              [&pr, i](const juce::MouseEvent &) { int p = pr.getCurrentProgram(); pr.setCurrentProgram((p < NFACTORY ? p / 8 : 0) * 8 + i); },
+            B(x, 88, 44, 26, [&pr, i] { int p = pr.getCurrentProgram(); return p < 64 && p % 8 == i ? col::red : Colours::transparentBlack; },
+              [&pr, i](const juce::MouseEvent &) {
+                  int p = pr.getCurrentProgram(), t = (p < 64 ? p / 8 : 0) * 8 + i;
+                  if (t < pr.programCount())
+                      pr.setCurrentProgram(t);
+              },
               juce::String(i + 1));
         }
         B(1490, 48, 62, 26, [] { return Colours::transparentBlack; }, [this](const juce::MouseEvent &) { writeDialog(); }, "WRITE");
@@ -1724,10 +1729,27 @@ GalaEditor::GalaEditor(GalaProcessor &p) : AudioProcessorEditor(&p), proc(p), pa
         if (auto *k = dynamic_cast<Knob *>(&c)) f = k->tip(); else if (auto *k = dynamic_cast<Fader *>(&c)) f = k->tip(); else if (auto *k = dynamic_cast<Leds *>(&c)) f = k->tip(); else if (auto *k = dynamic_cast<Btn *>(&c)) f = k->tip(); else if (auto *k = dynamic_cast<TextBox *>(&c)) f = k->tip();
         return f;
     });
+    if (welcome::pending("SCH1T")) {
+        welcome::Card::Info wi;
+        wi.plugin = "SCH1T";
+        wi.title = "SCH1T";
+        wi.glow = glui::col::cyan;
+        for (int i = 1; i < gl::NFACTORY && i <= 3; i++)
+            wi.signature.add(juce::String(gl::factory(i).name).fromFirstOccurrenceOf("SIG ", false, false));
+        welcomeCard = std::make_unique<welcome::Card>(wi);
+        welcomeCard->onClose = [sp = juce::Component::SafePointer<GalaEditor>(this)] {
+            if (sp != nullptr)
+                sp->welcomeCard.reset();
+        };
+        addAndMakeVisible(*welcomeCard);
+        welcomeCard->setBounds(getLocalBounds());
+    }
 }
 
 void GalaEditor::resized()
 {
+    if (welcomeCard != nullptr)
+        welcomeCard->setBounds(getLocalBounds());
     help.place(0.1554f, 0.075f, 0.013f);   /* ? + Ko-fi centred between the name and CIRCUIT MOD */
     float s = (float)getWidth() / (float)GalaPanel::W;
     zoom.resized();                          /* (the panel\'s scale, or the zoomed section\'s) */

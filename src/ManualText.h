@@ -6,7 +6,7 @@ static const swtd::ManLine kManual[] = {
     { 'P', "A three-tone virtual analog synth in the spirit of the Roland GAIA SH-01, rebuilt as a trance machine: super saws, a 32-step trance gate, AIR PAD, a phrase recorder. No SHIFT key.", "" },
     { 'H', "A sound in 10 seconds", "" },
     { 'R', "STEP 1 Load it", "Put SCH1T on an instrument track. It's under the maker swtdr34mz." },
-    { 'R', "STEP 2 Pick a sound", "BANK A-H and NUMBER 1-8 at the top, or < >. 64 sounds: leads, super saws, pads, gates." },
+    { 'R', "STEP 2 Pick a sound", "BANK A-H and NUMBER 1-8 at the top, or < >. A1 is the INIT PATCH, A2-A4 three SIGNATURE sounds (a poly, a pad, a bass) to learn from; your own patches follow." },
     { 'R', "STEP 3 Hold a chord", "Start your DAW and hold a chord. With TRANCE GATE on, it chops in time. Instant 1999." },
     { 'H', "The panel, section by section", "" },
     { 'P', "Each box is a section. Click its name to zoom.", "" },
