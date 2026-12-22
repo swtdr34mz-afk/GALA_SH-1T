@@ -12,10 +12,12 @@ Discord post follow.
 - [minor] New factory: the INIT PATCH and three SIGNATURE sounds to learn from (Supersaw Poly, Glass Pad, Drive Bass) - an instrument to learn, not a preset dispenser. Had SCH1T before? The 64 old patches stay with you as your own, in Patches/Legacy
 - A one-time welcome card for new players: start from INIT, learn from the three SIGNATUREs, share your sounds on Discord
 - BANK and NUMBER now reach your own patches too (after the factory four)
-- DIST and FUZZ: the six types of each are now six different circuits with names (Overdrive, Blues, Crunch, Hi-Gain, Metal, Lo-Fi Radio; Vintage, Muff, Octave, Gated, Tone Bender, Bass Fuzz), each with its own voicing, gain range, clipper and cabinet, so they no longer sound alike; cleaner at high drive (less aliasing)
 - DIST and FUZZ at the default LEVEL now a little louder than dry instead of about 10 dB (switching them on no longer jumps)
 - Effects sleep when nothing plays and their tails have died away: no CPU in silence
 - Built-in manual: LOW SPLIT, PUMP and the bender/lever are in it now
+
+## 2.0
+- DIST and FUZZ: the six types of each are now six different circuits with names (Overdrive, Blues, Crunch, Hi-Gain, Metal, Lo-Fi Radio; Vintage, Muff, Octave, Gated, Tone Bender, Bass Fuzz), each with its own voicing, gain range, clipper and cabinet, so they no longer sound alike; cleaner at high drive (less aliasing)
 
 ## 1.11
 - Fix: knobs and the mouse wheel send the DAW one clean automation move each (no stuck touch, no jagged curve); trackpad scrolling no longer races; the phone remote keeps the order of quick moves. <!-- no-announce -->
