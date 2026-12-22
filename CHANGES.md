@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+- MIDI Learn keeps the channel: the same CC on two channels can drive two controls (CH1 CC45 and CH2 CC45); CCs learned before still answer on every channel <!-- no-announce -->
+- Fix: a knob turned with the mouse wheel just before the window closes no longer loses its automation in the DAW <!-- no-announce -->
 
 ## 2.1
 - Look: the sections' frames printed in their colours as on the original (LFO blue, OSC/FILTER/AMP orange, EFFECTS red, TRANCE GATE cyan ...), the name as a worn vinyl sticker, every knob and fader cap worn its own way (thumb polish, grime in the ribs)
