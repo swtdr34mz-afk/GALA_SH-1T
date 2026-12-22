@@ -2,6 +2,7 @@
  * Copyright (C) 2026 swtdr34mz (GALA SH-1T) */
 #include "PluginEditor.h"
 #include "SwtdGesture.h"
+#include "../common/SwtdGrip.h"
 #include "SwtdMidiLearn.h"
 #include "ui/DotFont.h"
 #include "SwtdPresets.h"
@@ -66,6 +67,18 @@ int ival(Panel &P, const Bind &b)
     if (isFloat(P, b))
         return (int)std::lround(q->getValue() * 127.0f);
     return (int)std::lround(q->convertFrom0to1(q->getValue()));
+}
+/* everything a control moves right now (a tone's value: in every tone selected) */
+std::vector<juce::RangedAudioParameter *> movedBy(Panel &P, const Bind &b)
+{
+    std::vector<juce::RangedAudioParameter *> v;
+    if (b.kind == Bind::TONE) {
+        for (int t = 0; t < 3; t++)
+            if (P.proc.selectedTones.load() & (1 << t))
+                v.push_back(P.proc.param(toneIdx(t, b.p)));
+    } else if (auto *q = shownParam(P, b))
+        v.push_back(q);
+    return v;
 }
 void setv(Panel &P, const Bind &b, int v)
 {
@@ -156,8 +169,11 @@ public:
             return;
         startY = e.position.y;
         startV = ival(P, cur);
+        for (auto *q : movedBy(P, cur))   /* (one gesture from the press to the release) */
+            grip.add(q);
         touchIt();
     }
+    void mouseUp(const juce::MouseEvent &) override { grip.letGo(); }
     void mouseDrag(const juce::MouseEvent &e) override
     {
         if (e.mods.isPopupMenu())
@@ -172,8 +188,11 @@ public:
     void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &w) override
     {
         int d = swtd::wheelSteps(this, w);
-        if (d)
-            setv(P, cur, ival(P, cur) + d);
+        if (!d)
+            return;
+        for (auto *q : movedBy(P, cur))
+            swtd::gestureTouch(this, q);
+        setv(P, cur, ival(P, cur) + d);
     }
     void mouseDoubleClick(const juce::MouseEvent &e) override
     {
@@ -182,6 +201,7 @@ public:
     }
 
 private:
+    swtd::Grip grip;
     void touchIt()
     {
         if (cur.kind == Bind::TONE)
@@ -222,9 +242,13 @@ public:
     }
     void mouseDown(const juce::MouseEvent &e) override
     {
-        if (!hostMenu(*this, e, shownParam(P, bind)))
-            at(e);
+        if (hostMenu(*this, e, shownParam(P, bind)))
+            return;
+        for (auto *q : movedBy(P, bind))
+            grip.add(q);
+        at(e);
     }
+    void mouseUp(const juce::MouseEvent &) override { grip.letGo(); }
     void mouseDrag(const juce::MouseEvent &e) override
     {
         if (!e.mods.isPopupMenu())
@@ -238,11 +262,15 @@ public:
     void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &w) override
     {
         int d = swtd::wheelSteps(this, w);
-        if (d)
-            setv(P, bind, ival(P, bind) + d);
+        if (!d)
+            return;
+        for (auto *q : movedBy(P, bind))
+            swtd::gestureTouch(this, q);
+        setv(P, bind, ival(P, bind) + d);
     }
 
 private:
+    swtd::Grip grip;
     void at(const juce::MouseEvent &e)
     {
         int lo, hi;
@@ -789,9 +817,10 @@ public:
     void mouseExit(const juce::MouseEvent &) override
     {
         auto *q = P.proc.global("dbeam");
-        swtd::gestureBegin(q);
+        if (q->getValue() <= 0.0f)
+            return;
+        swtd::gestureTouch(this, q);
         q->setValueNotifyingHost(0.0f);
-        swtd::gestureEnd(q);
     }
 
 private:
@@ -801,9 +830,8 @@ private:
             return;
         float v = juce::jlimit(0.02f, 1.0f, 1.0f - (e.position.y - 8.0f) / ((float)getHeight() - 16.0f));
         auto *q = P.proc.global("dbeam");
-        swtd::gestureBegin(q);
+        swtd::gestureTouch(this, q);   /* (one gesture while the hand is over the beam, not one per move) */
         q->setValueNotifyingHost(v);
-        swtd::gestureEnd(q);
     }
     Panel &P;
     float level = -1.0f;
