@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+
+## 2.0
 - DIST and FUZZ: the six types of each are now six different circuits with names (Overdrive, Blues, Crunch, Hi-Gain, Metal, Lo-Fi Radio; Vintage, Muff, Octave, Gated, Tone Bender, Bass Fuzz), each with its own voicing, gain range, clipper and cabinet, so they no longer sound alike; cleaner at high drive (less aliasing)
 
 ## 1.11
