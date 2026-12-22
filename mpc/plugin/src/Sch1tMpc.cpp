@@ -106,8 +106,8 @@ public:
         addParam(mpc::boolParam("init", "Init", false));
 
         /* the factory patches as the MPC's programs (VOICES as it starts) */
-        for (int k = 0; k < NFACTORY; k++) {
-            const Patch &pt = factory(k);
+        for (int k = 0; k < NLEGACY; k++) {
+            const Patch &pt = legacy(k);
             std::vector<float> pv((size_t)kNumParams, 0.0f);
             for (int p = 0; p < NPATCH; p++) pv[(size_t)mpcIndex(p)] = plainOf(p, patchGet(pt, p));
             pv[(size_t)kVoices] = (float)defaultVoices();
@@ -116,7 +116,7 @@ public:
         engine = std::make_unique<Engine>();
         engine->prepare(44100.0);
         rate = 44100.0;
-        engine->setPatch(factory(0));
+        engine->setPatch(legacy(0));
         for (int p = 0; p < NPATCH; p++) sent[p] = -100000;
         setProgram(0);
     }

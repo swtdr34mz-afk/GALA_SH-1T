@@ -92,6 +92,7 @@ public:
     std::vector<juce::String> userCategories;   /* the subfolder each one is in ("" = none) */
     static juce::File patchFolder();
     void loadUserPatches();
+    void keepLegacyBank();
     /* the folder read again (after an import): the sound playing keeps its number */
     void rescanUser()
     {

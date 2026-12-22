@@ -64,9 +64,10 @@ int main()
     /* every factory patch: a chord, held, let go */
     for (double rate : {44100.0, 48000.0, 96000.0}) {
         e.prepare(rate);
-        for (int k = 0; k < NFACTORY; k++) {
+        for (int k = 0; k < NFACTORY + NLEGACY; k++) {
+            const Patch &pk = k < NFACTORY ? factory(k) : legacy(k - NFACTORY);
             e.panic();
-            e.setPatch(factory(k));
+            e.setPatch(pk);
             e.host(false, 0.0, 120.0, false);
             run(e, 2000);
             e.noteOn(60, 0.8f);
@@ -77,11 +78,11 @@ int main()
             e.noteOff(64);
             e.noteOff(67);
             Stats b = run(e, (int)(rate * 0.5));
-            CHECK(a.finite && b.finite, "%s at %.0f: not finite", factory(k).name, rate);
-            CHECK(a.rms > 0.004f, "%s at %.0f: silent (rms %.5f)", factory(k).name, rate, a.rms);
-            CHECK(a.peak < 2.5f, "%s at %.0f: too loud (peak %.2f)", factory(k).name, rate, a.peak);
-            if (rate == 48000.0)
-                std::printf("  %c%d %-18s peak %.2f rms %.3f\n", 'A' + k / 8, k % 8 + 1, factory(k).name, a.peak, a.rms);
+            CHECK(a.finite && b.finite, "%s at %.0f: not finite", pk.name, rate);
+            CHECK(a.rms > 0.004f, "%s at %.0f: silent (rms %.5f)", pk.name, rate, a.rms);
+            CHECK(a.peak < 2.5f, "%s at %.0f: too loud (peak %.2f)", pk.name, rate, a.peak);
+            if (rate == 48000.0 && k < NFACTORY + 8)
+                std::printf("  %-18s peak %.2f rms %.3f\n", pk.name, a.peak, a.rms);
         }
     }
 
@@ -243,7 +244,7 @@ int main()
 
     /* CIRCUIT MOD: the voices drift apart, nothing breaks */
     {
-        Patch p = factory(8);
+        Patch p = legacy(8);
         p.com[C_CMOD] = 1;
         p.com[C_CMOD_AGE] = 127;
         p.com[C_CMOD_DRIFT] = 127;
@@ -280,7 +281,7 @@ int main()
     {
         e.prepare(48000.0);
         e.setVoices(64);
-        e.setPatch(factory(8));                    /* SUPERSAW ANTHEM: three super saws */
+        e.setPatch(legacy(8));                    /* SUPERSAW ANTHEM: three super saws */
         for (int n = 0; n < 64; n++)
             e.noteOn(36 + n, 0.7f);
         auto t0 = std::chrono::steady_clock::now();
@@ -291,7 +292,7 @@ int main()
         std::printf("64 voices of three super saws: %.2f x real time (one core)\n", sec);
         e.allOff();
         e.setVoices(16);
-        e.setPatch(factory(0));
+        e.setPatch(legacy(0));
         for (int n = 0; n < 8; n++)
             e.noteOn(48 + n * 3, 0.7f);
         t0 = std::chrono::steady_clock::now();
@@ -306,7 +307,7 @@ int main()
         auto render = [&](bool mpe, int bendCh, int slideCh) {
             auto ep = std::make_unique<Engine>();
             Engine &e = *ep;
-            e.prepare(48000.0); e.setPatch(factory(0)); e.host(false, 0.0, 120.0, false);
+            e.prepare(48000.0); e.setPatch(legacy(0)); e.host(false, 0.0, 120.0, false);
             e.setMpe(mpe);
             e.noteChannel(3);
             e.noteOn(60, 0.8f);
@@ -338,7 +339,7 @@ int main()
             auto w = std::make_unique<Engine>();
             w->prepare(48000.0);
             w->setVcm(amt);
-            w->setPatch(factory(0));
+            w->setPatch(legacy(0));
             w->host(false, 0.0, 120.0, false);
             w->noteOn(60, 0.8f);
             w->noteOn(64, 0.8f);
@@ -357,19 +358,19 @@ int main()
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     /* a patch change while keys are held: letting go ends every note (Phillix, Discord) */
     e.prepare(48000.0);
-    for (int k = 0; k < NFACTORY; k++) {
+    for (int k = 0; k < NLEGACY; k++) {
         e.panic();
-        e.setPatch(factory(k));
+        e.setPatch(legacy(k));
         e.host(false, 0.0, 120.0, false);
         e.noteOn(60, 0.8f);
         e.noteOn(64, 0.8f);
         run(e, 4800);
-        e.setPatch(factory((k + 1) % NFACTORY));
+        e.setPatch(legacy((k + 1) % NLEGACY));
         run(e, 2400);
         e.noteOff(60);
         e.noteOff(64);
         run(e, 48000 * 12);
-        CHECK(e.voicesSounding() == 0, "patch %d -> %d while held: %d voices still sound", k, (k + 1) % NFACTORY, e.voicesSounding());
+        CHECK(e.voicesSounding() == 0, "patch %d -> %d while held: %d voices still sound", k, (k + 1) % NLEGACY, e.voicesSounding());
     }
 
     /* the amp envelope's RELEASE all the way up: the note still sounds a second after the key (a release cut short
@@ -393,7 +394,7 @@ int main()
 #define PSET(p_, k_, v_) ((k_) < 3 * NTONE ? (p_).tone[(k_) / NTONE][(k_) % NTONE] : (p_).com[(k_) - 3 * NTONE]) = (int16_t)(v_)
 #define ESET(e_, k_, v_) (e_).setParam(k_, v_)
 #define NON(n_) e.noteOn(n_, 0.9f)
-#define FACTI(i) factory(i)
+#define FACTI(i) legacy(i)
 
     /* crackle and NaN check (as pluginval does): every parameter at random, programs and automation; a NaN fails */
     {
@@ -404,7 +405,7 @@ int main()
         for (int it = 0; it < 120; it++) {
             Engine e;
             e.prepare(48000.0);
-            Patch p = FACTI(it % NFACTORY);
+            Patch p = FACTI(it % NLEGACY);
             if (it >= 30)
                 for (int k = 0; k < NPATCH; k++) PSET(p, k, rnd(pdefq(k).lo, pdefq(k).hi));
             e.setPatch(p);

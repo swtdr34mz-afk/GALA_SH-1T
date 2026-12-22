@@ -73,6 +73,7 @@ public:
     void prepare(float sampleRate)
     {
         sr = sampleRate;
+        lbK = 1.0f - std::exp(-2.0f * PI * 90.0f / sr);
         dlN = pow2((int)(sr * 1.4f) + 8);
         for (auto &b : dl)
             b.assign((size_t)dlN, 0.0f);
@@ -156,6 +157,14 @@ public:
 
     void process(float *L, float *R, int n)
     {
+        /* asleep: nothing comes in and the tails have died away - no work until a note comes again */
+        float pin = 0.0f;
+        for (int i = 0; i < n; i++)
+            pin = maxf(pin, maxf(std::fabs(L[i]), std::fabs(R[i])));
+        if (pin > 1e-7f)
+            quiet = 0, asleep = false;
+        else if (asleep)
+            return;
         const float isr = 1.0f / sr;
         const float kp = 1.0f - std::exp(-1.0f / (0.02f * sr));
         const float kx = 1.0f / (0.015f * sr);
@@ -233,9 +242,12 @@ public:
             lb.step(kx);
             lbAmt.step(kp);
             if (lb.x > 0.0f) {
-                float k = 1.0f - std::exp(-2.0f * PI * 90.0f * isr);
-                float gdb = 3.0f + lbAmt.v / 127.0f * 7.0f;
-                float gl = (std::pow(10.0f, gdb / 20.0f) - 1.0f) * lb.x;
+                if (lbAmt.v != lbLast) {   /* (the gain only when AMOUNT moves) */
+                    lbLast = lbAmt.v;
+                    lbGain = std::pow(10.0f, (3.0f + lbLast / 127.0f * 7.0f) / 20.0f) - 1.0f;
+                }
+                float k = lbK;
+                float gl = lbGain * lb.x;
                 lbS[0] += (l - lbS[0]) * k;
                 lbS[1] += (r - lbS[1]) * k;
                 l += lbS[0] * gl;
@@ -260,9 +272,23 @@ public:
         vOs.flush();
         for (float &v : rvLp)
             v = flushDn(v);
+        if (pin <= 1e-7f) {   /* (half a second under -120 dB out: asleep) */
+            float pout = 0.0f;
+            for (int i = 0; i < n; i++)
+                pout = maxf(pout, maxf(std::fabs(L[i]), std::fabs(R[i])));
+            quiet = pout > 1e-6f ? 0 : quiet + n;
+            if (quiet > (int)(0.5f * sr)) {
+                asleep = true;
+                std::fill(L, L + n, 0.0f);
+                std::fill(R, R + n, 0.0f);
+            }
+        }
     }
 
 private:
+    int quiet = 0;
+    float lbLast = -1.0f, lbGain = 0.0f, lbK = 0.0f;
+    bool asleep = false;
     static constexpr float RV_LEN[8] = {1557, 1617, 1491, 1422, 1277, 1356, 1188, 1116};
     static constexpr float RV_AP[4] = {142, 107, 379, 277};
     static constexpr float DLY_BEATS[13] = {0.125f, 1.0f / 6.0f, 0.25f, 1.0f / 3.0f, 0.375f, 0.5f, 2.0f / 3.0f,
@@ -361,7 +387,7 @@ private:
         if (V.clip == CL_BASS)                                 /* (the clean lows under the fuzz) */
             y += vLow2.run(vLow1.run(x)) * 0.9f;
         (void)isr;
-        return y * V.makeup * dP[3].v / 127.0f;
+        return y * V.makeup * 0.45f * dP[3].v / 127.0f;   /* (at the default LEVEL a little louder than dry, not 10 dB) */
     }
     enum Clip { CL_SOFT, CL_HARD, CL_TUBE, CL_STACK, CL_GERM, CL_OCT, CL_GATE, CL_MUFF, CL_BASS };
     struct Voicing {

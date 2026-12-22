@@ -20,7 +20,7 @@ namespace
 struct Def {
     const char *name, *text;
 };
-const Def DEFS[NFACTORY] = {
+const Def LEGACY_DEFS[NLEGACY] = {
     /* ----------------------------------------------------------------- A: LEADS */
     {"Glitzer Trance Lead", "T: cutoff=96 reso=18 fenv_depth=16 fenv_d=72 fenv_s=70 fenv_r=60 aenv_r=52 |"
                          "T1: wave=6 variation=1 | T2: on=1 wave=0 variation=1 pitch=12 detune=6 level=72 |"
@@ -178,6 +178,41 @@ const Def DEFS[NFACTORY] = {
                    "C: mono=1 porta=1 porta_time=24 reverb=1 rv_type=0 rv_level=22"},
 };
 
+/* the factory now: the INIT PATCH to start from and three SIGNATURE sounds to learn from (a poly, a pad, a bass).
+ * Each one shows what the GAIA does best: three tones stacked, each with its own job. */
+const Def SIG_DEFS[NFACTORY] = {
+    {"INIT PATCH", ""},
+    /* POLY: a super saw in the middle, a detuned saw left, a square an octave up right for the air; a short filter
+     * bite on every chord, a hint of overdrive for the grit, a dotted eighth panning echo, a small plate */
+    {"SIG Supersaw Poly", "T: fmode=0 slope=1 cutoff=82 reso=14 keyfollow=30 fenv_a=0 fenv_d=58 fenv_s=46 fenv_r=50 "
+                          "fenv_depth=24 aenv_a=1 aenv_d=80 aenv_s=96 aenv_r=50 |"
+                          "T1: wave=6 variation=1 level=104 |"
+                          "T2: on=1 wave=0 variation=1 detune=-9 pan=-34 level=78 |"
+                          "T3: on=1 wave=1 variation=0 pitch=12 detune=7 pan=34 level=46 cutoff=70 |"
+                          "C: fenv_vel=22 level_vel=18 dist=1 dist_type=1 dist_drive=22 dist_pres=70 dist_level=96 "
+                          "delay=2 delay_sync=1 pd_time=69 pd_fb=38 pd_level=22 reverb=1 rv_type=1 rv_time=46 "
+                          "rv_damp=60 rv_level=20"},
+    /* PAD: a slow PWM square, a saw that drifts against it and a sine an octave up that breathes in late;
+     * the filter opens with the attack, a slow phaser moves it, a hall keeps it in the back */
+    {"SIG Glass Pad", "T: fmode=0 slope=0 cutoff=60 reso=20 keyfollow=20 fenv_a=84 fenv_d=96 fenv_s=70 fenv_r=88 "
+                      "fenv_depth=18 aenv_a=72 aenv_d=90 aenv_s=110 aenv_r=86 |"
+                      "T1: wave=2 variation=0 pw=40 pwm=52 lfo_shape=1 lfo_rate=30 level=100 |"
+                      "T2: on=1 wave=0 variation=2 detune=11 pan=-28 level=70 lfo_shape=0 lfo_rate=18 lfo_pitch=3 |"
+                      "T3: on=1 wave=4 pitch=12 pan=28 level=52 aenv_a=96 lfo_shape=1 lfo_rate=24 lfo_fade=90 "
+                      "lfo_amp=14 |"
+                      "C: level_vel=10 modfx=2 ph_reso=50 ph_depth=60 ph_rate=14 ph_level=60 reverb=1 rv_type=2 "
+                      "rv_time=78 rv_damp=55 rv_level=30"},
+    /* BASS: a saw, a square an octave down for the weight and a saw a few cents up for the movement; mono with a
+     * short glide, a filter that snaps shut, a crunchy overdrive with the bass kept clean under it, low boost */
+    {"SIG Drive Bass", "T: fmode=0 slope=1 cutoff=38 reso=34 keyfollow=40 fenv_a=0 fenv_d=46 fenv_s=24 fenv_r=30 "
+                       "fenv_depth=40 aenv_a=0 aenv_d=70 aenv_s=112 aenv_r=22 |"
+                       "T1: wave=0 variation=0 level=106 |"
+                       "T2: on=1 wave=1 variation=0 pitch=-12 level=88 cutoff=30 fenv_depth=20 |"
+                       "T3: on=1 wave=0 variation=1 detune=8 level=58 |"
+                       "C: patch_level=112 mono=1 legato=1 porta=1 porta_time=18 octave=-1 fenv_vel=30 level_vel=20 dist=1 "
+                       "dist_type=3 dist_drive=40 dist_pres=56 dist_level=92 lowboost=1 lb_amount=40"},
+};
+
 bool errors = false;
 
 int find(const ParamDef *defs, int n, const std::string &id)
@@ -257,21 +292,32 @@ void apply(Patch &p, const char *text)
 bool factoryErrors()
 {
     factory(0);
+    legacy(0);
     return errors;
+}
+
+static const Patch *makeAll(const Def *defs, int n, Patch *all)
+{
+    for (int i = 0; i < n; i++) {
+        patchInit(all[i]);
+        std::snprintf(all[i].name, NAME_LEN, "%s", defs[i].name);
+        apply(all[i], defs[i].text);
+    }
+    return all;
 }
 
 const Patch &factory(int k)
 {
     static Patch all[NFACTORY];
-    static bool made = [] {
-        for (int i = 0; i < NFACTORY; i++) {
-            patchInit(all[i]);
-            std::snprintf(all[i].name, NAME_LEN, "%s", DEFS[i].name);
-            apply(all[i], DEFS[i].text);
-        }
-        return true;
-    }();
-    (void)made;
-    return all[k < 0 ? 0 : k >= NFACTORY ? NFACTORY - 1 : k];
+    static const Patch *made = makeAll(SIG_DEFS, NFACTORY, all);
+    return made[k < 0 ? 0 : k >= NFACTORY ? NFACTORY - 1 : k];
+}
+
+/* the 64 patches of the factory before 2.1: kept for players who had them (written once as their own patches) */
+const Patch &legacy(int k)
+{
+    static Patch all[NLEGACY];
+    static const Patch *made = makeAll(LEGACY_DEFS, NLEGACY, all);
+    return made[k < 0 ? 0 : k >= NLEGACY ? NLEGACY - 1 : k];
 }
 } // namespace gl

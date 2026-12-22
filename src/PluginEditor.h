@@ -12,6 +12,7 @@
  *              the PHRASE RECORDER
  *   bottom     the bender and the mod lever, the patch level and the volume (no keyboard: play from a controller) */
 #pragma once
+#include "Welcome.h"
 #include "TipsText.h"
 #include "ManualText.h"
 #include "PluginProcessor.h"
@@ -85,5 +86,6 @@ private:
     swtd::Tips tips { this, "gala_sh-1t", kTips };
     swtd::ValueEntry values { this, tips };     /* Cmd/Ctrl-click a control: type its value */
     swtd::HelpButton help { "gala_sh-1t" };
+    std::unique_ptr<welcome::Card> welcomeCard;   /* (the first start of a new player) */
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GalaEditor)
 };

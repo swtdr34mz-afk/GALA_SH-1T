@@ -7,8 +7,10 @@
 
 namespace gl
 {
-constexpr int NFACTORY = 64;
+constexpr int NFACTORY = 4;    /* INIT PATCH + three SIGNATURE sounds */
+constexpr int NLEGACY = 64;    /* the old factory bank */
 extern const char *const BANK_NAME[8];
 const Patch &factory(int k);
+const Patch &legacy(int k);
 bool factoryErrors();                         /* (a factory patch names a parameter that is not there) */
 } // namespace gl
