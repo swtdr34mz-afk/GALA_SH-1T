@@ -313,7 +313,7 @@ const Patch &factory(int k)
     return made[k < 0 ? 0 : k >= NFACTORY ? NFACTORY - 1 : k];
 }
 
-/* the 64 patches of the factory before 1.12: kept for players who had them (written once as their own patches) */
+/* the 64 patches of the factory before 2.1: kept for players who had them (written once as their own patches) */
 const Patch &legacy(int k)
 {
     static Patch all[NLEGACY];
