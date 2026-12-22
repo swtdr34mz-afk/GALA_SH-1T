@@ -22,3 +22,14 @@
   rendern, wenn sich Seiten ändern), `make_skin.py` -> `mpc/plugin/skins/`, Host-Test `mpc/test/`.
 - Lokal: Host-Test 16/16, SDK-Validator --strict 0 Fehler. Auf echter MPC noch nicht getestet.
 - Nach dem Release: Homepage-Karte (MPC-Sektion) und Open-MPC-Katalog-PR (mpc/catalog/sch1t.json).
+
+## Stand 22.12.2026 (Rundgang nach Discord-Meldung "Distortions klingen gleich")
+- PR #65 dist-types: DIST/FUZZ je 6 eigene Schaltungen mit Namen, pegelgleich (±0,7 dB gemessen).
+- PR #66 fx-check (auf #65): Effekte schlafen in Stille (1,3 % -> 0,1 % CPU), DIST/FUZZ bei Default nur +2..3 dB statt +12 dB,
+  LOW BOOST ohne exp/pow pro Sample, Manual: CONTROLLER/LOW SPLIT/PUMP. Andere Effekte gemessen: ok.
+- PR #67 signature (auf #66, hold): Factory = INIT + SIG Supersaw Poly / Glass Pad / Drive Bass; alte 64 als legacy(),
+  bestehende Spieler bekommen sie einmal nach Patches/Legacy; Welcome-Karte. Wartet auf Toms Hoeren (Demo-MP3 geschickt).
+- PR #68 facelift-2 (auf #67, hold + test): Sektionsfarben wie Original (sec:: in Look.h), Logo als Vinyl-Aufkleber,
+  Abnutzung je Regler/Fader, LED-Glow innerhalb der Komponente. Wartet auf Toms "raus".
+- Homepage-PRs #270/#271: Manual-Zeilen (Dist-Namen, INIT/SIGNATURE).
+- Offen/Idee: Layout LFO/OSC luftiger (nicht gemacht), Gehaeusefarbe, MPC behaelt die alten 64.
