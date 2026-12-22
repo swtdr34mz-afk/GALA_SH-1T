@@ -7,6 +7,8 @@ raises the version, renames "## Unreleased" to it, builds the downloads into the
 Discord post follow.
 
 ## Unreleased
+
+## 2.3
 - Fix: turning a knob or a fader writes one clean automation move, from the press to the release (it was many small ones); the D-Beam too. <!-- no-announce -->
 
 ## 2.2
