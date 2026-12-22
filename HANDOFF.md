@@ -32,4 +32,6 @@
 - PR #68 facelift-2 (auf #67, hold + test): Sektionsfarben wie Original (sec:: in Look.h), Logo als Vinyl-Aufkleber,
   Abnutzung je Regler/Fader, LED-Glow innerhalb der Komponente. Wartet auf Toms "raus".
 - Homepage-PRs #270/#271: Manual-Zeilen (Dist-Namen, INIT/SIGNATURE).
+- 22.12. 09:35: #65 released als 2.0; #66/#67 wurden geschlossen (Basis-Branch weg), alles steckt in #68 -> main,
+  von Tom freigegeben ("raus"), Auto-Merge nach gruenem Build inkl. Mac, Release wird 2.1.
 - Offen/Idee: Layout LFO/OSC luftiger (nicht gemacht), Gehaeusefarbe, MPC behaelt die alten 64.
