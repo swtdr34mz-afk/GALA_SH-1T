@@ -18,6 +18,7 @@
 #include "PluginProcessor.h"
 #include "ui/Look.h"
 #include "SectionZoom.h"
+#include "../common/SwtdPicture.h"
 
 class GalaPanel : public juce::Component, private juce::Timer
 {
@@ -87,5 +88,6 @@ private:
     swtd::ValueEntry values { this, tips };     /* Cmd/Ctrl-click a control: type its value */
     swtd::HelpButton help { "gala_sh-1t" };
     std::unique_ptr<welcome::Card> welcomeCard;   /* (the first start of a new player) */
+    swtd::SoftWindow softWindow{*this};          /* Windows: drawn in software (SwtdPicture.h) */
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GalaEditor)
 };
