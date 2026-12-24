@@ -7,6 +7,7 @@
  * come back to the host's parameters. */
 #pragma once
 #include <memory>
+#include "../common/SwtdSlide.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <array>
 #include <atomic>
@@ -80,6 +81,7 @@ public:
     juce::MidiMessageCollector uiMidi;          /* the editor's bender and mod lever */
     std::atomic<float> uiScale{0.85f};
     std::atomic<bool> mpeOn{false};              /* MPE: each note its own bend, pressure and slide (saved with the project) */
+    swtd::MpeSlide mpeSlide;                     /* MPE slide: UP ONLY / AROUND KNOB / OFF, its depth (saved with the project) */
     int mpeHeld[17] = {}, mpeRpn[17][2] = {};   /* (MPE detection) */
     std::atomic<bool> uiScaleSet{false};
     std::atomic<int> selectedTones{1};          /* the panel's SELECT buttons (a bit a tone) */

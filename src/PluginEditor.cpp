@@ -995,6 +995,7 @@ void Panel::patchMenu()
     m.addItem(1001, "INIT PATCH");
     m.addItem(1002, "Open the patch folder");
     m.addItem(900000, "MPE (each note its own bend, pressure, slide)", true, proc.mpeOn.load());
+    proc.mpeSlide.addTo(m, 900100, proc.mpeOn.load());
     juce::Component::SafePointer<Panel> self(this);
     {   /* VCM: each voice its own small, fixed character, as on an instrument built from voice cards */
         juce::PopupMenu vm;
@@ -1014,6 +1015,8 @@ void Panel::patchMenu()
             self->proc.mpeOn = !self->proc.mpeOn.load();
             return;
         }
+        if (self->proc.mpeSlide.handle(r, 900100))
+            return;
         if (r == 1000)
             self->writeDialog();
         else if (r == 1001)
