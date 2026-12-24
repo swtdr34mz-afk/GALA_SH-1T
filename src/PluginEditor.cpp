@@ -9,6 +9,7 @@
 #include "PanelDialog.h"
 #include "PatchFolderIO.h"
 #include "WindowSize.h"
+#include "../common/SwtdPicture.h"
 
 using namespace glui;
 using namespace gl;
@@ -1644,7 +1645,7 @@ void Panel::paint(juce::Graphics &g)
     if (sharp.remake(background, backgroundScale, sc)) {
         backgroundScale = sc;
         int w = (int)std::ceil(W * sc), h = (int)std::ceil(H * sc);
-        background = juce::Image(juce::Image::ARGB, w, h, true);
+        background = swtd::picture(juce::Image::ARGB, w, h, true);
         {
             juce::Graphics bg(background);
             bg.addTransform(juce::AffineTransform::scale(sc));
@@ -1770,7 +1771,7 @@ void Panel::paint(juce::Graphics &g)
             ring.addPath(panel);
             drawSurface(tg, ring, 1, sc, 0.05f);   /* (smooth plastic, as on the original: no grain on the panel) */
         }
-        dust = juce::Image(juce::Image::ARGB, w, h, true);
+        dust = swtd::picture(juce::Image::ARGB, w, h, true);
         {
             juce::Graphics dg(dust);
             dg.addTransform(juce::AffineTransform::scale(sc));

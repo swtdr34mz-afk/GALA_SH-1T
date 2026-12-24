@@ -2,6 +2,7 @@
  * Copyright (C) 2026 swtdr34mz (GALA SH-1T) */
 #include "Look.h"
 #include "BinaryData.h"
+#include "../../common/SwtdPicture.h"
 
 namespace glui
 {
@@ -22,7 +23,7 @@ static Store &get()
         store->t[1] = juce::Typeface::createSystemTypefaceFor(BinaryData::FiraSansBold_ttf, BinaryData::FiraSansBold_ttfSize);
         store->t[2] = juce::Typeface::createSystemTypefaceFor(BinaryData::FiraSansExtraBold_ttf, BinaryData::FiraSansExtraBold_ttfSize);
         store->t[3] = juce::Typeface::createSystemTypefaceFor(BinaryData::AnonymousProBold_ttf, BinaryData::AnonymousProBold_ttfSize);
-        store->tag = juce::ImageFileFormat::loadFrom(BinaryData::swtdr34mztag_png, BinaryData::swtdr34mztag_pngSize);
+        store->tag = swtd::soft(juce::ImageFileFormat::loadFrom(BinaryData::swtdr34mztag_png, BinaryData::swtdr34mztag_pngSize));
     }
     return *store;
 }
@@ -416,7 +417,7 @@ static juce::Image surfaceTile(int kind, float sc)
 {
     using namespace juce;
     const int N = 256;
-    Image img(Image::ARGB, N, N, true);
+    Image img = swtd::picture(Image::ARGB, N, N, true);
     std::vector<float> h((size_t)(N * N), 0.0f);
     Random rnd(kind ? 4242 : 1717);
     struct Oct { float period, amp; };
