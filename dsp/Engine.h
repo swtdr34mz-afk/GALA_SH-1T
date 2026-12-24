@@ -54,6 +54,7 @@ public:
     const Patch &patch() const { return pat; }
     /* one of the patch's parameters (the host's, the panel's): the phrase recorder takes it while recording */
     void setParam(int idx, int v);
+    void onTheWay(int idx, float v) { if (idx >= 0 && idx < 3 * NTONE) toneF[idx / NTONE][idx % NTONE] = v; }   /* a tone knob between two steps */
     void setGate(const uint8_t *steps);          /* the TRANCE GATE's "User" steps (levels 0..100, | GATE_TIE) */
     int gateLength() const;                      /* the steps in use (the pattern's own, or GATE LEN for "User") */
     const uint8_t *gateSteps() const { return pat.com[C_GATE_PAT] < NGATEPAT ? patSteps : pat.gate; }
@@ -155,6 +156,7 @@ private:
     };
 
     Patch pat;
+    float toneF[3][NTONE] = {};                   /* the tones as they sound: a knob on its way (swtd::Glide) is between two steps */
     Voice V[MAXV];
     swtd_vcm_card_t vcm[MAXV * 3];              /* VCM: a card per voice and tone */
     float vcmAmt = -1.0f;
@@ -240,7 +242,7 @@ private:
     bool fromPlayback = false;
 
     /* parts */
-    int pv(int t, int p) const;                   /* a tone's parameter with the D BEAM on it */
+    float pv(int t, int p) const;                   /* a tone's parameter with the D BEAM on it */
     int cv(int p) const;
     int dbOffset(bool common, int p, int t) const;
     void keyDown(int note, float vel);

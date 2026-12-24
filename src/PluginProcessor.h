@@ -10,6 +10,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <array>
 #include <atomic>
+#include "../common/SwtdGlide.h"
 #include "Engine.h"
 #include "SwtdMidiLearn.h"
 #include "Presets.h"
@@ -115,6 +116,7 @@ private:
     std::unique_ptr<gl::Engine> engine;
     std::vector<juce::RangedAudioParameter *> pparam;
     std::vector<int16_t> sent;
+    swtd::Glide glide;                       /* knobs on their way: no steps, no clicks */
     int sentVoices = -1;
     int program = 0;
     float lastGain = -1.0f;
