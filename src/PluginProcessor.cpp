@@ -379,6 +379,7 @@ bool GalaProcessor::isBusesLayoutSupported(const BusesLayout &layouts) const
 
 void GalaProcessor::prepareToPlay(double sampleRate, int)
 {
+    glide.prepare(sampleRate, pparam);
     uiMidi.reset(sampleRate);
     engine->prepare(sampleRate);
     Patch cur = currentPatch();
@@ -470,8 +471,10 @@ void GalaProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuf
             pendingSet.store(true);                              /* busy: the next block */
         else {
             e.setPatch(p);
-            for (int i = 0; i < NPATCH; i++)
+            for (int i = 0; i < NPATCH; i++) {
                 sent[(size_t)i] = (int16_t)patchGet(p, i);
+                glide.to(i, (float)sent[(size_t)i], true);     /* (a whole patch: no gliding) */
+            }
         }
     }
     if (gatePending.exchange(false))
@@ -480,10 +483,14 @@ void GalaProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuf
         auto *q = pparam[(size_t)i];
         int v = (int)std::lround(q->convertFrom0to1(q->getValue()));
         if (v != sent[(size_t)i]) {
+            const bool way = i < 3 * NTONE && glide.to(i, (float)v);
             e.setParam(i, v);
+            if (way)
+                e.onTheWay(i, glide.at(i));
             sent[(size_t)i] = (int16_t)v;
         }
     }
+    glide.settle([&](int i, float v) { e.onTheWay(i, v); });
     static const int VOICES[4] = {8, 16, 32, 64};
     int voices = VOICES[juce::jlimit(0, 3, (int)std::lround(apvts.getRawParameterValue("voices")->load()))];
     if (voices != sentVoices) {
@@ -541,16 +548,20 @@ void GalaProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuf
     uiMidi.removeNextBlockOfMessages(midi, n);
 
     int done = 0;
+    auto render = [&](int from, int len) {
+        glide.render(len, [&](int i, float v) { e.onTheWay(i, v); },
+                     [&](int at, int k) { e.render(L + from + at, R + from + at, k); });
+    };
     for (const auto meta : midi) {
         int at = juce::jlimit(0, n, meta.samplePosition);
         if (at > done) {
-            e.render(L + done, R + done, at - done);
+            render(done, at - done);
             done = at;
         }
         handleMidi(meta.getMessage());
     }
     if (n > done)
-        e.render(L + done, R + done, n - done);
+        render(done, n - done);
 
     /* the knobs the phrase playback turned: the engine has them; the host's parameters follow */
     {

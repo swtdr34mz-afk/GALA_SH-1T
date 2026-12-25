@@ -131,6 +131,9 @@ void Engine::prepare(double sampleRate)
 void Engine::setPatch(const Patch &p)
 {
     pat = p;
+    for (int t = 0; t < 3; t++)
+        for (int i = 0; i < NTONE; i++)
+            toneF[t][i] = p.tone[t][i];
     patShown = -1;
     if (pat.com[C_GATE_PAT] < NGATEPAT) {
         patLen = gatePatternSteps(pat.com[C_GATE_PAT], patSteps);
@@ -152,6 +155,7 @@ void Engine::setParam(int idx, int v)
     int was = patchGet(pat, idx);
     patchSet(pat, idx, v);
     v = patchGet(pat, idx);
+    onTheWay(idx, (float)v);
     if (v == was)
         return;
     if (idx == comIdx(C_GATE_PAT) && v < NGATEPAT && v != patShown) {
@@ -216,14 +220,12 @@ int Engine::dbOffset(bool common, int p, int t) const
     float off = dbS * (float)(d.hi - d.lo);
     return (int)std::lround(pat.com[C_DB_POL] ? -off : off);
 }
-int Engine::pv(int t, int p) const
+float Engine::pv(int t, int p) const
 {
-    int v = pat.tone[t][p];
+    float v = toneF[t][p];
     int o = dbOffset(false, p, t);
-    if (o) {
-        v += o;
-        v = v < TONE[p].lo ? TONE[p].lo : v > TONE[p].hi ? TONE[p].hi : v;
-    }
+    if (o)
+        v = clampf(v + (float)o, (float)TONE[p].lo, (float)TONE[p].hi);
     return v;
 }
 int Engine::cv(int p) const
@@ -1164,7 +1166,7 @@ void Engine::clockChunk(double from, double to)
 void Engine::lfoChunk(float dt)
 {
     for (int t = 0; t < 3; t++) {
-        const int16_t *P = pat.tone[t];
+        const float *P = toneF[t];
         auto adv = [&](float &ph, float &sh, float &r0, float &r1, int shape, bool sync, int rate) {
             float hz = sync ? 1.0f / (LFOSYNC_BEATS[rate * NLFOSYNC / 128] * 60.0f / bpm) : lfoHz((float)rate);
             ph += hz * dt;
@@ -1216,7 +1218,7 @@ float Engine::envStep(Env &e, float a, float d, float s, float r, float dt, bool
 void Engine::toneChunk(Voice &v, int t, float *L, float *R, float *mod2, bool want2, float *wrap2)
 {
     ToneV &tv = v.t[t];
-    const int16_t *P = pat.tone[t];
+    const float *P = toneF[t];
     const float dt = (float)CH / sr;
     bool on = P[T_ON] != 0;
     int modMode = pat.com[C_MOD];
@@ -1247,7 +1249,7 @@ void Engine::toneChunk(Voice &v, int t, float *L, float *R, float *mod2, bool wa
     /* the LFO (KEY TRIGGER: its own; else the tone's), with its FADE TIME */
     float lfo;
     if (pat.com[C_LFO_KEYTRIG]) {
-        float hz = P[T_LFO_SYNC] ? 1.0f / (LFOSYNC_BEATS[pv(t, T_LFO_RATE) * NLFOSYNC / 128] * 60.0f / bpm)
+        float hz = P[T_LFO_SYNC] ? 1.0f / (LFOSYNC_BEATS[(int)(pv(t, T_LFO_RATE) * NLFOSYNC / 128)] * 60.0f / bpm)
                                  : lfoHz((float)pv(t, T_LFO_RATE));
         tv.lfoPh += hz * dt;
         if (tv.lfoPh >= 1.0f) {
