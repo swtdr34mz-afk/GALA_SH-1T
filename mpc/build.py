@@ -72,6 +72,10 @@ def main():
     stale = os.path.join(proj, "ui.json")   # (the generated pages of before: the skin replaces them)
     if os.path.isfile(stale):
         os.remove(stale)
+    # (the filter envelope keeps its old reach here: the MPC saves the knobs without a version, an old project could not be told)
+    os.makedirs(os.path.join(proj, "common"), exist_ok=True)
+    with open(os.path.join(ROOT, "common", "SwtdReach.h")) as r, open(os.path.join(proj, "common", "SwtdReach.h"), "w") as w:
+        w.write("#define SWTD_REACH_OLD 1\n" + r.read())
 
     argv = [sys.executable, sdk_build, proj, "--target", a.target]
     if a.toolchain:

@@ -8,6 +8,11 @@
 #include "SwtdFolder.h"
 #include "Welcome.h"
 #include "WindowSize.h"
+#include "../common/SwtdReachXml.h"
+#include "../dsp/EnvReach.h"
+
+/* the ENV AMOUNT knobs: a project or a preset from before their longer reach is converted when it is read */
+static bool isEnvAmount(const juce::String &id) { return id.endsWith("fenv_depth"); }
 
 using namespace gl;
 
@@ -287,6 +292,7 @@ void GalaProcessor::patchToXml(const Patch &p, juce::XmlElement &x)
 {
     x.setAttribute("name", juce::String(p.name));
     x.setAttribute("version", 1);
+    swtd::reach::mark(x);
     for (int i = 0; i < NPATCH; i++)
         x.setAttribute(paramId(i), patchGet(p, i));
     juce::MemoryBlock mb(p.gate, sizeof p.gate);
@@ -334,7 +340,7 @@ void GalaProcessor::loadUserPatches()
     /* every subfolder is a category (Bass, Pads ...); loose files first, the old bank (Legacy) last */
     auto files = swtd::presets::files(patchFolder(), "*.gala", {"GALA SH-1T"});
     for (auto &f : files)
-        if (auto xml = juce::XmlDocument::parse(f))
+        if (auto xml = swtd::reach::upgraded(juce::XmlDocument::parse(f), ENV_REACH, isEnvAmount))
             if (xml->hasTagName("GALAPATCH")) {
                 Patch p;
                 if (patchFromXml(*xml, p)) {
@@ -657,12 +663,13 @@ void GalaProcessor::getStateInformation(juce::MemoryBlock &destData)
             x->setAttribute("events", mb.toBase64Encoding());
         }
     }
+    swtd::reach::mark(*xml);
     copyXmlToBinary(*xml, destData);
 }
 
 void GalaProcessor::setStateInformation(const void *data, int sizeInBytes)
 {
-    std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
+    std::unique_ptr<juce::XmlElement> xml(swtd::reach::upgraded(getXmlFromBinary(data, sizeInBytes), ENV_REACH, isEnvAmount));
     if (!xml || !xml->hasTagName(apvts.state.getType()))
         return;
     Patch p;

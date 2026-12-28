@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (GALA SH-1T) */
 #include "Engine.h"
+#include "EnvReach.h"
 #include <algorithm>
 #include <vector>
 
@@ -1286,7 +1287,7 @@ void Engine::toneChunk(Voice &v, int t, float *L, float *R, float *mod2, bool wa
     bool slope24 = P[T_SLOPE] != 0;
     float velF = 1.0f - pat.com[C_FENV_VEL] / 63.0f * (1.0f - v.vel);
     float oct = pv(t, T_CUTOFF) / 127.0f * 10.0f + (v.pitch - 60.0f) / 12.0f * pv(t, T_KEYF) / 100.0f;
-    oct += pv(t, T_FENV_DEPTH) / 63.0f * 8.0f * fe * velF;
+    oct += ((float)pv(t, T_FENV_DEPTH) / 63.0f * 8.0f + swtd_reach_more(&ENV_REACH, (float)pv(t, T_FENV_DEPTH))) * fe * velF;
     oct += curve((float)pv(t, T_LFO_FILTER)) * 5.0f * lfo + curve((float)P[T_MLFO_FILTER]) * 5.0f * mlfo;
     bool gated = pat.com[C_GATE_ON] && pat.com[C_GATE_T1 + t];
     if (gated)
