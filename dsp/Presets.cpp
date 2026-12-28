@@ -4,6 +4,7 @@
  *   "T: ..."   all three tones     "T1: ...", "T2: ...", "T3: ..."  one tone     "C: ..."  the patch's own
  * (tones 2 and 3 are off in the INIT PATCH: "on=1" switches one on). Choices by their number (Params.h). */
 #include "Presets.h"
+#include "EnvReach.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -302,6 +303,8 @@ static const Patch *makeAll(const Def *defs, int n, Patch *all)
         patchInit(all[i]);
         std::snprintf(all[i].name, NAME_LEN, "%s", defs[i].name);
         apply(all[i], defs[i].text);
+        for (int t = 0; t < 3; t++)   /* (made with the envelope's shorter reach: the same sound on the longer one) */
+            patchSet(all[i], toneIdx(t, T_FENV_DEPTH), (int)swtd_reach_upgrade(&ENV_REACH, (float)patchGet(all[i], toneIdx(t, T_FENV_DEPTH))));
     }
     return all;
 }
